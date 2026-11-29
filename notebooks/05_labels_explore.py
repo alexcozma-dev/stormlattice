@@ -1,6 +1,6 @@
 import warnings
 import numpy as np
-from stormlattice import grid, storms
+from stormlattice import grid, storms, labels
 warnings.simplefilter("error")          # any warning becomes a crash, so we'd see it
 
 dbz = np.full((2, 4, 8), -32.0)         # 2 frames, 4 x 8 cells -> 1 x 2 blocks of 4 x 4
@@ -15,3 +15,18 @@ counts = grid.block_count(mask, 4)
 print("count shape :", counts.shape)
 print("frame 0     :", counts[0])
 print("frame 1     :", counts[1])
+
+# --- chunk 2: window and quiet rules ---
+
+#6 frames, 1 x 3 blocks; each number is the storm-cell count in that block
+counts = np.zeros((6, 1, 3), dtype=int)
+counts[4:6, 0, 0] = 5       # block A: 5 cells in frames 4 and 5 (quiet before)
+counts[4, 0, 1] = 5         # block B: 5 cells in frame 4 only
+counts[3:6, 0, 2] = 5       # block C: storm in frames 3, 4, 5 (already there before)
+
+storm = labels.storm_in_window(counts, start=4, min_cells=4, persist_frames=2)
+quiet = labels.quiet_before(counts, start=4, quiet_frames=2)
+print("storm in window:", storm)
+print("quiet before   :", quiet)
+print("both           :", storm & quiet)
+print("negative slice :", counts[-2:4].shape)   #why the guard exists

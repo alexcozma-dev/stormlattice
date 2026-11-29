@@ -15,3 +15,27 @@ The numbers (threshold, cells, frames, quiet window, tolerance) belong in settin
 
 To write: birth_labels.
 """
+
+def storm_in_window(counts, start, min_cells, persist_frames):
+    """
+    Blocks with at least `min_cells` storm cells in every frame of the window.
+
+    counts: (t, by, bx) storm-cell counts per block (grid.block_count of the storm mask).
+    The window is frames start, start + 1, ..., start + persist_frames - 1. Returns (by, bx) bool.
+    """
+    stop = start + persist_frames
+    if start < 0 or stop < len(counts):
+        raise ValueError(f"window [{start}, {stop}) is outside the {len(counts)} frames")
+    window = counts[start:stop]                 # (persist_frames, by, bx)
+    return (window >= min_cells).all(axis=0)    # True only if EVERY frame passes
+
+def quiet_before(counts, start, quiet_frames):
+    """
+    Blocks with no storm cell in any of the `quiet_frames` frames just before `start`.
+
+    Returns (by, bx) bool.
+    """
+    if start - quiet_frames < 0:
+        raise ValueError(f"need {quiet_frames} frames before frame {start}")
+    before = counts[start - quiet_frames:start]     #(quiet_frames, by, bx)
+    return (before == 0).all(axis=0)
