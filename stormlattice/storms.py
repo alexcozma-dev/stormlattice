@@ -12,7 +12,7 @@ import numpy as np
 
 def storm_mask(dbz: np.ndarray, threshold_dbz: float) -> np.ndarray:
     """True where reflectivity is at or above the threshold. NaN (no radar coverage) is False."""
-    raise NotImplementedError
+    return dbz >= threshold_dbz     # NaN >= 35 is False, so "no coverage" is never a storm
 
 
 def label_objects(mask: np.ndarray, min_pixels: int) -> tuple[np.ndarray, int]:

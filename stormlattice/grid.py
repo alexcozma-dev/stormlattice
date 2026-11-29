@@ -84,3 +84,15 @@ def block_max(a, k):
         raise ValueError(f"shape {a.shape} does not split into {k} x {k} blocks")
     blocks = a.reshape(ny // k, k, nx // k, k)      # axes: block row, row in block, block col, col in block
     return np.fmax.reduce(np.fmax.reduce(blocks, axis=3), axis=1)
+
+def block_count(mask, k):
+    """
+    Number of True values in each k x k block (..., ny, nx) -> (..., ny // k, nx // k).
+
+    Works on one frame or a whole stack of frames (the leading axes are kept).
+    """
+    ny, nx = mask.shape[-2:]            # the last two axes are always (rows, cols)
+    if ny % k or nx % k:
+        raise ValueError(f"shape {mask.shape} does not split into {k} x {k} blocks")
+    blocks = mask.reshape(*mask.shape[:-2], ny // k, k, nx // k, k)
+    return blocks.sum(axis=(-3, -1))    # sum over "row in block" and "col in block"
