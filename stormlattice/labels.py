@@ -29,7 +29,7 @@ def storm_in_window(counts, start, min_cells, persist_frames):
     The window is frames start, start + 1, ..., start + persist_frames - 1. Returns (by, bx) bool.
     """
     stop = start + persist_frames
-    if start < 0 or stop < len(counts):
+    if start < 0 or stop > len(counts):
         raise ValueError(f"window [{start}, {stop}) is outside the {len(counts)} frames")
     window = counts[start:stop]                 # (persist_frames, by, bx)
     return (window >= min_cells).all(axis=0)    # True only if EVERY frame passes
@@ -74,3 +74,27 @@ def evaluation_region(n_by, n_bx, margin_km, k):
     region = np.zeros((n_by, n_bx), dtype=bool)
     region[rows:n_by - rows, cols:n_bx - cols] = True
     return region
+
+def birth_labels(counts, known, t0, lead, advected, region, *, min_cells, persist_frames,
+                 quiet_frames, tolerance_km, k, history_frames=2):
+    """
+    Birth label per block for issue frame `t0` and lead `lead` (in frames): (by, bx) float.
+
+    1 = birth, 0 = no birth, NaN = not scored (outside `region`, or a frame we need is unknown).
+    counts: (t, by, bx) storm-cell counts; known: (t,) bool from frames_known.
+    advected: (persist_frames, ny, nx) bool, the t0 storms carried to each window frame.
+    history_frames: frames before t0 the motion estimate uses; they must be known too.
+    """
+    start = t0 + lead                                       # first frame of the window
+    first = min(t0 - history_frames, start - quiet_frames)  # earliest frame the label depends on
+    stop = start + persist_frames
+    if first < 0 or stop > len(counts) or not known[first:stop].all():
+        return np.full(region.shape, np.nan)                # unknown is never "no birth"
+    explained = np.zeros(region.shape, dtype=bool)
+    for frame in advected:                                  # explained in ANY window frame
+        explained |= near_advected(frame, tolerance_km, k)
+    birth = (storm_in_window(counts, start, min_cells, persist_frames)
+             & quiet_before(counts, start, quiet_frames) & ~explained)
+    out = birth.astype(float)
+    out[~region] = np.nan                                   # outside the region: not scored
+    return out

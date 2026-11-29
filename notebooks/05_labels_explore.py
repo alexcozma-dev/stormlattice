@@ -53,3 +53,26 @@ rows = np.flatnonzero(region.any(axis=1))           # indices of rows with any T
 cols = np.flatnonzero(region.any(axis=0))
 print("first/last row :", rows[0], rows[-1], " first/last col:", cols[0], cols[-1])
 print("north margin km:", round(cols[0] * k * grid.dx_km(31.0), 1), " (narrowest blocks, at 31 N)")
+
+# --- chunk 5: birth_labels on a tiny synthetic day ---
+# 10 frames, 8 x 16 cells -> 2 x 4 blocks of 4 x 4 cells
+dbz = np.full((10, 8, 16), -32.0)
+dbz[6:8, 0:2, 0:2] = 45.0        # block (0,0): new 2 x 2 storm in frames 6-7
+dbz[6:8, 0:2, 4:6] = 45.0        # block (0,1): new storm, but advection put one there
+dbz[3:8, 4:6, 0:2] = 45.0        # block (1,0): storm since frame 3, so not quiet
+dbz[6:8, 4:6, 12:14] = 45.0      # block (1,3): new storm, outside the region
+
+counts = grid.block_count(storms.storm_mask(dbz, 35.0), 4)
+known = labels.frames_known(dbz)
+advected = np.zeros((2, 8, 16), dtype=bool)
+advected[:, 0, 5] = True         # the advected t0 storm sits inside block (0,1)
+region = np.ones((2, 4), dtype=bool)
+region[1, 3] = False
+
+rules = dict(min_cells=4, persist_frames=2, quiet_frames=2, tolerance_km=0.0, k=4)
+out = labels.birth_labels(counts, known, 3, 3, advected, region, **rules)
+print("labels t0=3, lead=3:\n", out)
+
+dbz[2] = np.nan                  # now frame 2 is blank: the motion history is incomplete
+out = labels.birth_labels(counts, labels.frames_known(dbz), 3, 3, advected, region, **rules)
+print("frame 2 blank      :", np.isnan(out).all())
