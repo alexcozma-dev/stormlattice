@@ -43,3 +43,13 @@ print("near, 0 km     :", labels.near_advected(advected, 0.0, 4).astype(int).tol
 print("near, 10 km    :", labels.near_advected(advected, 10.0, 4).astype(int).tolist())
 print("near, nothing  :", labels.near_advected(np.zeros((8, 12), bool), 10.0, 4).astype(int).tolist())
 print("DY, DX km      :", round(grid.DY_KM, 3), round(grid.DX_KM, 3))
+
+# --- chunk 4: evaluation region on the real block grid (90 x 114) ---
+k = grid.CELLS_PER_BLOCK
+region = labels.evaluation_region(90, 114, 72, k)
+print("block size km  :", round(k * grid.DY_KM, 2), "x", round(k * grid.DX_KM, 2))
+print("region shape   :", region.shape, " scored blocks:", region.sum())
+rows = np.flatnonzero(region.any(axis=1))           # indices of rows with any True
+cols = np.flatnonzero(region.any(axis=0))
+print("first/last row :", rows[0], rows[-1], " first/last col:", cols[0], cols[-1])
+print("north margin km:", round(cols[0] * k * grid.dx_km(31.0), 1), " (narrowest blocks, at 31 N)")

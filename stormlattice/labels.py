@@ -61,3 +61,16 @@ def near_advected(advected, tolerance_km, k):
     #distance from every cell to the nearest advected storm cell (EDT measures to the nearest 0)
     dist_km = distance_transform_edt(~advected, sampling=(grid.DY_KM, grid.DX_KM))
     return grid.block_count(dist_km <= tolerance_km, k) > 0
+
+def evaluation_region(n_by, n_bx, margin_km, k):
+    """
+    (n_by, n_bx) bool: True for blocks lying at least `margin_km` inside the domain edge.
+
+    Storms that drift in from outside the box can't reach these blocks within the lead time,
+    so a storm appearing there really formed there. k: cells per block side.
+    """
+    rows = int(np.ceil(margin_km / (k * grid.DY_KM)))    # blocks to skip at the north and south edges
+    cols = int(np.ceil(margin_km / (k * grid.DX_KM)))    # blocks to skip at the west and east edges
+    region = np.zeros((n_by, n_bx), dtype=bool)
+    region[rows:n_by - rows, cols:n_bx - cols] = True
+    return region
