@@ -30,3 +30,16 @@ print("storm in window:", storm)
 print("quiet before   :", quiet)
 print("both           :", storm & quiet)
 print("negative slice :", counts[-2:4].shape)   #why the guard exists
+
+# --- chunk 3: unknown frames and the advection tolerance ---
+dbz = np.full((3, 8, 12), -32.0)
+dbz[1] = np.nan                             # frame 1: blank (unknown)
+dbz[2, 0, 0] = np.nan                       # frame 2: one NaN cell is still a known frame
+print("frames known   :", labels.frames_known(dbz))
+
+advected = np.zeros((8, 12), dtype=bool)    # 8 x 12 cells -> 2 x 3 blocks
+advected[0, 0] = True                       # one advected storm cell, top-left corner
+print("near, 0 km     :", labels.near_advected(advected, 0.0, 4).astype(int).tolist())
+print("near, 10 km    :", labels.near_advected(advected, 10.0, 4).astype(int).tolist())
+print("near, nothing  :", labels.near_advected(np.zeros((8, 12), bool), 10.0, 4).astype(int).tolist())
+print("DY, DX km      :", round(grid.DY_KM, 3), round(grid.DX_KM, 3))

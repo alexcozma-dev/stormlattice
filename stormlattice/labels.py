@@ -15,6 +15,11 @@ The numbers (threshold, cells, frames, quiet window, tolerance) belong in settin
 
 To write: birth_labels.
 """
+import numpy as np
+from scipy.ndimage import distance_transform_edt
+
+from stormlattice import grid
+
 
 def storm_in_window(counts, start, min_cells, persist_frames):
     """
@@ -39,3 +44,20 @@ def quiet_before(counts, start, quiet_frames):
         raise ValueError(f"need {quiet_frames} frames before frame {start}")
     before = counts[start - quiet_frames:start]     #(quiet_frames, by, bx)
     return (before == 0).all(axis=0)
+
+def frames_known(dbz):
+    """(t,) bool: False for an all-NaN frame (no radar frame in the slot, or blank over the box)."""
+    return ~np.isnan(dbz).all(axis=(1, 2))
+
+def near_advected(advected, tolerance_km, k):
+    """
+    Blocks with any cell within `tolerance_km` of an advected storm cell: (by, bx) bool.
+
+    advected: (ny, nx) bool, the t0 storm mask carried forward to one lead time.
+    k: cells per block side (grid.CELLS_PER_BLOCK).
+    """
+    if not advected.any():          #nothing advected -> nothing explained
+        return np.zeros(grid.block_count(advected, k).shape, dtype=bool)
+    #distance from every cell to the nearest advected storm cell (EDT measures to the nearest 0)
+    dist_km = distance_transform_edt(~advected, sampling=(grid.DY_KM, grid.DX_KM))
+    return grid.block_count(dist_km <= tolerance_km, k) > 0
