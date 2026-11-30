@@ -18,10 +18,12 @@ One change at a time, in this order:
 3. Run the tests and report the result.
 4. Stop. Do not start the next change on your own.
 
-I hand-type the science modules to learn them: grid, archive, advection, storms,
-labels, survival, features, birth_model, metrics, lattice. Never implement their
-function bodies unless I ask in that message. Review my code instead: say where a
-bug is and why, and let me fix it.
+SPRINT MODE until Dec 2: you may implement any module under the diff flow above,
+EXCEPT the hand-typed ones, which you review only: grid, archive, storms, labels.
+For those, say where a bug is and why, and let me fix it. labels.py is complete;
+its label_day takes advection as a function advect(history, n_steps) ->
+(n_steps, ny, nx) bool (the t0 storm mask carried to frames t0+1..t0+n_steps;
+history = dbz[t0-2 : t0+1]). Match that interface.
 
 Everything else (geography, baselines, route, llm, api, scripts, tests) may be
 implemented under the diff flow above when I ask.
