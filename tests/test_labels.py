@@ -49,3 +49,20 @@ def test_birth_labels_synthetic_day():
     dbz[2] = np.nan                                         # a blank frame in the motion history
     out = labels.birth_labels(counts, labels.frames_known(dbz), 3, 3, advected, region, **rules)
     assert np.isnan(out).all()                              # unknown, never "no birth"
+
+def persistence(history, n_steps):
+    """Stand-in for advection: the t0 storm mask, unchanged, at every future frame."""
+    return np.repeat(storms.storm_mask(history[-1], 35.0)[None], n_steps, axis=0)
+
+
+def test_label_day_finds_each_birth_once_per_lead():
+    dbz = np.full((20, 8, 16), -32.0)
+    dbz[10:14, 0:2, 0:2] = 45.0                 # one storm forms at frame 10
+    dbz[15] = np.nan                            # one blank frame
+    rules = {"threshold_dbz": 35.0, "min_cells": 4, "persist_frames": 2, "quiet_frames": 2,
+             "tolerance_km": 0.0, "k": 4}
+    t0s, leads, y = labels.label_day(dbz, persistence, (3, 4, 5, 6), np.ones((2, 4), bool), **rules)
+    assert len(t0s) == 44                       # t0 = 2..12, 4 leads each (return outside the loop)
+    births = y[:, 0, 0] == 1
+    assert sorted(zip(t0s[births].tolist(), leads[births].tolist())) == [(4, 6), (5, 5), (6, 4), (7, 3)]
+    assert np.isnan(y).all(axis=(1, 2)).sum() == 14
