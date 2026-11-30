@@ -3,6 +3,7 @@ from functools import partial
 
 import numpy as np
 import pytest
+from conftest import blob
 
 from stormlattice import advection, labels, storms
 
@@ -18,18 +19,10 @@ pytestmark = [
 ]
 
 
-def blob(row, col):
-    """One (NY, NX) frame: clear air (-32 dBZ) with a Gaussian echo peaking at 50 dBZ at (row, col).
-
-    It is at or above 35 dBZ within 3.8 cells of the centre: a storm of 45 cells.
-    """
-    r, c = np.mgrid[0:NY, 0:NX]
-    return -32.0 + 82.0 * np.exp(-((r - row) ** 2 + (c - col) ** 2) / (2 * 6.0 ** 2))
-
-
 def moving_blob(n_frames, row, col, rows_per_frame, cols_per_frame):
     """(n_frames, NY, NX): the blob starts at (row, col) and moves the same amount every frame."""
-    return np.stack([blob(row + rows_per_frame * i, col + cols_per_frame * i) for i in range(n_frames)])
+    return np.stack([blob(NY, NX, row + rows_per_frame * i, col + cols_per_frame * i)
+                     for i in range(n_frames)])
 
 
 def motion_in_storm(motion, frame):
@@ -55,7 +48,7 @@ def test_motion_of_blob_moving_along_rows():
 
 
 def test_static_blob_does_not_move():
-    u, v = motion_in_storm(advection.motion_field(moving_blob(3, 30, 40, 0, 0)), blob(30, 40))
+    u, v = motion_in_storm(advection.motion_field(moving_blob(3, 30, 40, 0, 0)), blob(NY, NX, 30, 40))
     assert abs(u) <= 0.1 and abs(v) <= 0.1
 
 
@@ -69,7 +62,7 @@ def test_no_echoes_gives_exactly_zero_motion():
 
 
 def test_extrapolate_moves_the_peak_and_marks_inflow_nan():
-    field = blob(30, 20)
+    field = blob(NY, NX, 30, 20)
     field[10, 40] = np.nan                                  # one cell with no coverage
     motion = np.zeros((2, NY, NX), dtype=np.float32)
     motion[0] = 1.5                                         # 1.5 columns per frame, eastward

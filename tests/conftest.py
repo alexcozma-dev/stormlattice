@@ -1,6 +1,8 @@
-"""Helpers shared by more than one test file: a fake S3 and fake MRMS keys."""
+"""Helpers shared by more than one test file: a fake S3, fake MRMS keys and a synthetic storm."""
 
 from __future__ import annotations
+
+import numpy as np
 
 FOLDER = "noaa-mrms-pds/CONUS/MergedReflectivityQCComposite_00.50"
 
@@ -18,3 +20,12 @@ class FakeFS:
 
     def ls(self, path):
         return self.tree.get(path, [])
+
+
+def blob(ny, nx, row, col):
+    """One (ny, nx) dBZ frame: clear air (-32) with a Gaussian echo peaking at 50 dBZ at (row, col).
+
+    It is at or above 35 dBZ within 3.8 cells of the centre: a storm of 45 cells.
+    """
+    r, c = np.mgrid[0:ny, 0:nx]
+    return -32.0 + 82.0 * np.exp(-((r - row) ** 2 + (c - col) ** 2) / (2 * 6.0 ** 2))
