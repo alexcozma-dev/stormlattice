@@ -68,12 +68,14 @@ plain mv and rm so nothing is staged.
     scripts/             command-line jobs: read settings, loop over days, do file
                          I/O, print. Nothing imports from scripts/.
       evaluate.py        exists
+      build_labels.py    birth labels per storm day -> data/labels/<split>/
       to be written:     fetch_archive.py, check_headroom.py, check_buffer.py,
                          check_labels.py, build_tables.py, train_birth.py,
                          build_replay.py
     tests/               tests/test_<module>.py for each module
     config/              settings.yaml; days.yaml (planned: train/validation/test/replay)
-    data/                local cache, never committed: grib/, frames/, tables/, live/
+    data/                local cache, never committed: grib/, frames/, tables/, live/,
+                         labels/<split>/ (one <YYYYMMDD>.npz per storm day + manifest.json)
     artifacts/           planned: small tracked outputs (model JSON, calibration,
                          survival table)
     web/                 the page; web/replay/<YYYYMMDD>/ (planned) for replay days

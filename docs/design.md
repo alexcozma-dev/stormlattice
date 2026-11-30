@@ -209,7 +209,7 @@ This is the pure advection equation, solved along characteristics. **Optical flo
 - `pysteps.extrapolation.semilagrangian` pushes the latest frame forward 10–60 minutes. Each forecast frame is read from the original frame at the total displacement so far, so it is interpolated only once.
 - Storm masks are advected with nearest-neighbour interpolation. Bilinear lowers peaks and shrinks the advected storms, which creates fake births in the labels.
 - This forecast is **Baseline 1** in Step 9. Persistence ("nothing moves") is Baseline 0.
-- The motion field is reused three times: for tracking in Step 2, as a feature in Step 5, and for advection inside the lattice in Step 6.
+- The motion field is reused by the birth labels (`labels.label_day`, through `advection.advected_storm_masks`) and the advection baseline forecast, and is planned for advection inside the lattice (Step 6).
 
 ## Step 4 · Geography features
 
