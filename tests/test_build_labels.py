@@ -1,25 +1,17 @@
 """Tests for scripts/build_labels.py on a synthetic storm day; tmp_path stands in for data/."""
 import copy
 import json
-import subprocess
-from datetime import datetime, timezone
 from functools import partial
 
 import numpy as np
 import pytest
-from conftest import blob
+from conftest import RULES, START_UNIX, write_day
 
 from scripts import build_labels
 from stormlattice import advection, labels
 from stormlattice.config import settings
 
-NY, NX = 60, 80     # 15 x 20 blocks
-DAY = "20220601"    # a real train day name; the frames below are synthetic
-START_UNIX = int(datetime(2022, 6, 1, 10, tzinfo=timezone.utc).timestamp())
-# The rules of settings.yaml, but for the small grid: an 8 km margin leaves blocks [1:14, 2:18].
-RULES = {"threshold_dbz": 35.0, "min_cells": 4, "persist_frames": 2, "quiet_frames": 2,
-         "leads": [1, 2, 3, 4, 5, 6], "tolerance_km": 10.0, "k": 4, "margin_km": 8.0,
-         "region_shape": [15, 20], "cadence_min": 10}
+DAY = "20220601"    # a real train day name; the frames (conftest.write_day) are synthetic
 
 # pysteps's outlier check has too few motion vectors on these frames; see tests/test_advection.py.
 # With two blobs it also meets a singular covariance matrix and says so in a UserWarning.
@@ -29,19 +21,6 @@ pytestmark = [
     pytest.mark.filterwarnings("ignore:divide by zero encountered in divide:RuntimeWarning"),
     pytest.mark.filterwarnings("ignore:invalid value encountered in multiply:RuntimeWarning"),
 ]
-
-
-def write_day(path):
-    """Write a 20-frame storm day file and return its dbz: one storm crossing the grid at
-    2 columns per frame, and one that forms at frame 10 at cell (45, 30), which is block (11, 7).
-    Frame times are 38 s after each 10-minute mark, like real MRMS frames.
-    """
-    dbz = np.stack([blob(NY, NX, 15, 15 + 2 * i) for i in range(20)])
-    dbz[10:] = np.maximum(dbz[10:], blob(NY, NX, 45, 30))
-    dbz = dbz.astype(np.float32)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(path, dbz=dbz, times_unix=START_UNIX + 600 * np.arange(20) + 38)
-    return dbz
 
 
 @pytest.fixture
@@ -76,25 +55,6 @@ def test_label_settings_refuses_a_window_that_disagrees_with_persist_frames():
     bad_window["labels"]["window_min"] = 20                 # but persist_frames = 2 spans 10 min
     with pytest.raises(ValueError, match="labels.window_min.*labels.persist_frames"):
         build_labels.label_settings(bad_window)
-
-
-def test_git_commit_marks_a_work_tree_with_changes(monkeypatch):
-    def fake_git(status):
-        """Stands in for subprocess.run: HEAD is abc123, and `git status --porcelain` prints `status`."""
-        def run(command, **kwargs):
-            printed = "abc123\n" if "rev-parse" in command else status
-            return subprocess.CompletedProcess(command, 0, stdout=printed)
-        return run
-
-    def no_git(command, **kwargs):
-        raise FileNotFoundError("git")
-
-    monkeypatch.setattr(build_labels.subprocess, "run", fake_git(""))
-    assert build_labels.git_commit() == "abc123"
-    monkeypatch.setattr(build_labels.subprocess, "run", fake_git(" M scripts/build_labels.py\n"))
-    assert build_labels.git_commit() == "abc123-dirty"
-    monkeypatch.setattr(build_labels.subprocess, "run", no_git)
-    assert build_labels.git_commit() == "unknown"
 
 
 def test_build_day_writes_the_label_file(tmp_path):

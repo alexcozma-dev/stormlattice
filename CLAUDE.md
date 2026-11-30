@@ -49,6 +49,7 @@ plain mv and rm so nothing is staged.
 
     stormlattice/        one module per concept, in pipeline order
       config.py          settings.yaml, .env, data_dir, mode
+      jobs.py            for scripts/: which commit built a file, safe JSON write
       grid.py            cell sizes, areas, 2x2 block maximum, 4x4 block pooling
       mrms.py            MRMS bucket listing, download, load_florida
       archive.py         one storm day -> data/frames/<YYYYMMDD>.npz
@@ -73,11 +74,13 @@ plain mv and rm so nothing is staged.
       build_geography.py static geography features -> artifacts/geography.npz
       build_replay.py    replay files for one storm day -> web/replay/<YYYYMMDD>/
       build_labels.py    birth labels per storm day -> data/labels/<split>/
-      to be written:     check_headroom.py, check_labels.py, build_tables.py, train_birth.py
+      build_tables.py    feature tables per storm day -> data/tables/<split>/
+      to be written:     check_headroom.py, check_labels.py, train_birth.py
     tests/               tests/test_<module>.py for each module
     config/              settings.yaml; days.yaml (planned: train/validation/test/replay)
-    data/                local cache, never committed: grib/, frames/, tables/, live/,
-                         labels/<split>/ (one <YYYYMMDD>.npz per storm day + manifest.json)
+    data/                local cache, never committed: grib/, frames/, live/, and
+                         labels/<split>/ and tables/<split>/ (one <YYYYMMDD>.npz per storm
+                         day + manifest.json each)
     artifacts/           planned: small tracked outputs (model JSON, calibration,
                          survival table)
     web/                 the page; web/replay/<YYYYMMDD>/ (planned) for replay days

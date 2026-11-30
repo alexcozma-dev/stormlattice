@@ -33,13 +33,11 @@ coverage gap or the domain edge they are lower bounds.
 Sub-35 dBZ echoes are the strongest cheap predictor, so the radar features use the full
 reflectivity range, not the storm mask alone.
 
-Tables are written one file per storm day (data/tables/<YYYYMMDD>.npz), so a split is a list
-of files. Validation and test days are kept complete; how training days are thinned is decided
-in scripts/build_tables.py.
+Tables are written one file per storm day (data/tables/<split>/<YYYYMMDD>.npz) by
+scripts/build_tables.py, so a split is a folder of files. Validation and test days are kept
+complete; how training days are thinned is decided there.
 
 Distances and areas come from grid.py.
-
-To write: the table for one storm day.
 """
 
 from __future__ import annotations

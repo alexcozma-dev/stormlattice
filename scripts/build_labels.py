@@ -46,7 +46,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import subprocess
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from datetime import datetime, timezone
@@ -59,6 +58,7 @@ import yaml
 
 from stormlattice import advection, archive, grid, labels
 from stormlattice.config import data_dir, settings
+from stormlattice.jobs import git_commit, write_json
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DAYS_FILE = REPO_ROOT / "config" / "days.yaml"
@@ -179,29 +179,6 @@ def run_days(todo, rules, workers):
                 yield futures[future], e
 
 
-def git_commit():
-    """The commit the repo is at, or "unknown" if git cannot say.
-
-    Ends in "-dirty" when tracked files have uncommitted changes: the code that ran is then not
-    exactly that commit. Untracked files do not count.
-    """
-    try:
-        head, status = (subprocess.run(["git", *command], cwd=REPO_ROOT, capture_output=True,
-                                       text=True, check=True).stdout.strip()
-                        for command in (["rev-parse", "HEAD"],
-                                        ["status", "--porcelain", "--untracked-files=no"]))
-    except (OSError, subprocess.CalledProcessError):
-        return "unknown"
-    return head + "-dirty" if status else head
-
-
-def write_json(path, obj):
-    """Write obj as JSON, as .part first so a crash cannot leave half a file under the real name."""
-    part = path.with_name(path.name + ".part")
-    part.write_text(json.dumps(obj, indent=2) + "\n")
-    part.replace(path)
-
-
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Build birth label tables for train or validation days")
     parser.add_argument("--split", required=True, choices=("train", "validation", "test"),
@@ -222,7 +199,7 @@ def main(argv=None):
         days = [d for d in days if d in args.days]
 
     rules = label_settings(settings())
-    commit = git_commit()
+    commit = git_commit(REPO_ROOT)
     frames_dir = data_dir() / "frames"
     out_dir = data_dir() / "labels" / args.split
     out_dir.mkdir(parents=True, exist_ok=True)

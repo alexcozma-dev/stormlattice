@@ -33,6 +33,9 @@ features:
   echo_radius_km: 20
   dist_cap_km: 300            # distance to nearest storm when there is none, and its ceiling
 
+tables:
+  train_negative_fraction: 0.02   # tune after the first real label run
+
 checks:
   headroom_distance_km: 10        # "new" storm area lies farther than this from the advected t0 storms
   buffer_test_km: [5, 10, 20]     # route buffers to compare on observed radar
