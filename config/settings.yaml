@@ -31,7 +31,7 @@ checks:
   buffer_test_km: [5, 10, 20]     # route buffers to compare on observed radar
 
 forecast:
-  lead_times_min: [10, 20, 30, 45, 60]
+  lead_times_min: [10, 20, 30, 40, 50, 60]
   lattice_step_min: 5
   ensemble_members: 200
 
