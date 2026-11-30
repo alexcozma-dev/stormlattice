@@ -102,6 +102,7 @@ Lead with **Brier skill score** against block × hour climatology; report CSI wi
 | LLM parsing of SIGMETs/METARs/PIREPs | Cut | already decoded by the source API |
 | Spread–skill metric | Cut | reliability covers calibration |
 | Cold-pool state, κ triggers, gust-front layer | Deferred to future work / research | nothing observes a cold pool to fit or validate it |
+| Smoothing the motion field and blending it toward the HRRR steering wind at longer leads | Deferred to future work | LK defaults first; radar-only motion gets noisy at longer leads, but HRRR is deferred |
 | HRRR features | Deferred, then added as an ablation | most valuable deferred item; use only forecasts published by t0 |
 | XGBoost death model, VIL, echo tops | Deferred | survival table first |
 
@@ -204,8 +205,9 @@ This is the pure advection equation, solved along characteristics. **Optical flo
 
 ### Build notes
 
-- Use [pysteps](https://gmd.copernicus.org/articles/12/4185/2019/): `pysteps.motion.get_method("LK")` for the motion field and `pysteps.extrapolation.semilagrangian` to push the latest frame forward 10–60 minutes.
-- Smooth the optical-flow field and blend it toward the HRRR steering wind at longer lead times, where radar-only motion gets noisy.
+- Use [pysteps](https://gmd.copernicus.org/articles/12/4185/2019/): `pysteps.motion.get_method("LK")` with its default settings for the motion field, in cells per frame. The input is dBZ floored at 10 dBZ (no-coverage NaN and everything weaker become 10), so only real echoes are tracked.
+- `pysteps.extrapolation.semilagrangian` pushes the latest frame forward 10–60 minutes. Each forecast frame is read from the original frame at the total displacement so far, so it is interpolated only once.
+- Storm masks are advected with nearest-neighbour interpolation. Bilinear lowers peaks and shrinks the advected storms, which creates fake births in the labels.
 - This forecast is **Baseline 1** in Step 9. Persistence ("nothing moves") is Baseline 0.
 - The motion field is reused three times: for tracking in Step 2, as a feature in Step 5, and for advection inside the lattice in Step 6.
 
@@ -577,6 +579,7 @@ What was decided while building, and why. Newest last; add a row for each change
 | 2026-11-16 | Atlantic/Gulf split for the coast distances is our own rule, "which sea a coast faces": sea cells inside one hand-drawn polygon (edge roughly along the Keys, then west to 83° W) are Gulf water, all other sea is Atlantic, and a coast cell takes the name of the sea it touches. Indian River Lagoon counts as sea; the Keys are 0 km from both coasts; coasts outside the box are ignored | one polygon, no tracing of the coastline. Natural Earth draws the lagoon as sea, so its mainland shore is the coast (Orlando is 54.5 km from the Atlantic). Each Key touches both waters. Adding coasts outside the box (2° of padding) changes no land cell in the evaluation region |
 | 2026-11-29 | Lead times 10-60 min every 10 min (1-6 frames); the core claim is scored at 30-60 | frames are 10 min apart, so a 45-min window has no frames; the route card's "leave now" needs +10 and +20 |
 | 2026-11-30 | LLM client retries timeouts, dropped connections and 5xx after 1 s and 2 s; 429 is not retried; optional fallback provider (LLM_FALLBACK_PROVIDER, OpenRouter) gets one request. Demo briefings are generated ahead of time and cached; the page never calls the LLM live during judging. A future live /api/briefing would need a short time limit and no retries | free-tier Gemini returns 503 when overloaded; with retries and the fallback one call can take about two minutes, too long for a live request |
+| 2026-11-30 | Advection: LK defaults on dBZ floored at 10 dBZ, no smoothing or HRRR blend; storm masks advected with nearest-neighbour | bilinear lowers peaks and shrinks advected storms, which creates fake births; HRRR is deferred |
 
 ## Sources
 
