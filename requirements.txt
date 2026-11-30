@@ -15,6 +15,7 @@ pyproj>=3.6           # lat/lon <-> 2 km grid projection
 
 # nowcasting baseline (motion field, semi-Lagrangian extrapolation)
 pysteps>=1.10
+opencv-python-headless>=4.9   # pysteps's Lucas-Kanade needs cv2; pysteps does not install it
 
 # ML models (inference only on the VM; XGBoost's pred_contribs gives SHAP values without the shap package)
 xgboost>=2.1
