@@ -26,6 +26,13 @@ labels:
   advected_tolerance_km: 10
   edge_margin_km: 72              # 15 m/s x 80 min: storms from outside can't reach the scored region
 
+features:
+  neighbourhood_km: 20        # neighbourhood max dBZ
+  area_radii_km: [20, 50]     # storm area within these radii
+  echo_dbz: 20                # sub-storm echo threshold for echo area
+  echo_radius_km: 20
+  dist_cap_km: 300            # distance to nearest storm when there is none, and its ceiling
+
 checks:
   headroom_distance_km: 10        # "new" storm area lies farther than this from the advected t0 storms
   buffer_test_km: [5, 10, 20]     # route buffers to compare on observed radar

@@ -68,10 +68,12 @@ plain mv and rm so nothing is staged.
     scripts/             command-line jobs: read settings, loop over days, do file
                          I/O, print. Nothing imports from scripts/.
       evaluate.py        exists
+      fetch_archive.py   storm days of config/days.yaml -> data/frames/
+      check_buffer.py    early test 3: how often the corridor is blocked, per buffer
+      build_geography.py static geography features -> artifacts/geography.npz
+      build_replay.py    replay files for one storm day -> web/replay/<YYYYMMDD>/
       build_labels.py    birth labels per storm day -> data/labels/<split>/
-      to be written:     fetch_archive.py, check_headroom.py, check_buffer.py,
-                         check_labels.py, build_tables.py, train_birth.py,
-                         build_replay.py
+      to be written:     check_headroom.py, check_labels.py, build_tables.py, train_birth.py
     tests/               tests/test_<module>.py for each module
     config/              settings.yaml; days.yaml (planned: train/validation/test/replay)
     data/                local cache, never committed: grib/, frames/, tables/, live/,

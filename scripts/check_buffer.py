@@ -45,13 +45,12 @@ Only train days are accepted. Validation and test days are refused.
 from __future__ import annotations
 
 import argparse
-from datetime import datetime
 from pathlib import Path
 
 import numpy as np
 import yaml
 
-from stormlattice import archive, route
+from stormlattice import archive, features, route
 from stormlattice.config import data_dir, settings
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -62,11 +61,6 @@ DAYS_FILE = REPO_ROOT / "config" / "days.yaml"
 DEFAULT_DAYS = ["20220601", "20220603", "20220605"]
 
 AFTERNOON_SOLAR_H = (12.0, 18.0)    # departures from 12:00 up to, not including, 18:00 local solar time
-
-
-def solar_hour(t: datetime, lon_deg: float) -> float:
-    """Local solar time at a longitude, in hours 0..24: UTC plus one hour per 15 degrees east."""
-    return (t.hour + t.minute / 60 + t.second / 3600 + lon_deg / 15) % 24
 
 
 def observed_flights(dbz, times, corridor, cells, mid_lon, buffers_km, threshold_dbz, max_gap_min, n_wait):
@@ -94,7 +88,7 @@ def observed_flights(dbz, times, corridor, cells, mid_lon, buffers_km, threshold
         return [route.route_risk(storm, cells, steps, buffer_km) for buffer_km in buffers_km]
 
     afternoon = [slot for slot, depart in enumerate(times)
-                 if AFTERNOON_SOLAR_H[0] <= solar_hour(depart, mid_lon) < AFTERNOON_SOLAR_H[1]]
+                 if AFTERNOON_SOLAR_H[0] <= features.solar_hour(depart, mid_lon) < AFTERNOON_SOLAR_H[1]]
     if not afternoon:
         return []
     # Each slot is flown once, also the n_wait slots after the last afternoon departure.
@@ -198,7 +192,7 @@ def main():
         print()
         print(f"{'day':9s} {'depart UTC':>10s} {'solar':>6s}{buffer_heads}")
         for depart, risks, _ in flights:
-            hours = solar_hour(depart, mid_lon)
+            hours = features.solar_hour(depart, mid_lon)
             solar = f"{int(hours):02d}:{int(hours % 1 * 60):02d}"
             words = ["no data" if r is None else "NO-GO" if r == 1.0 else "go" for r in risks]
             print(f"{day:9s} {depart:%H:%M}{'':5s} {solar:>6s}" + "".join(f"{w:>8s}" for w in words))

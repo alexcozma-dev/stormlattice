@@ -15,8 +15,8 @@ labels.label_day, with advection.advected_storm_masks as its advection, and writ
 
     data/labels/<split>/manifest.json
         rules           the label rules the files were built with (label_settings below)
-        git_commit      the commit of the last run that built a day, with "-dirty" if the work
-                        tree had changes git status lists ("unknown" if git fails)
+        git_commit      the commit of the last run that built a day, with "-dirty" if tracked
+                        files had uncommitted changes ("unknown" if git fails)
         generated_utc   when that run last wrote this file
         days            per storm day: issue times, births, no-births (in total and per lead, in
                         the order of rules.leads), the unknown fraction, seconds, and the commit
@@ -182,13 +182,14 @@ def run_days(todo, rules, workers):
 def git_commit():
     """The commit the repo is at, or "unknown" if git cannot say.
 
-    Ends in "-dirty" when `git status --porcelain` lists anything (changed or untracked files):
-    the code that ran is then not exactly that commit.
+    Ends in "-dirty" when tracked files have uncommitted changes: the code that ran is then not
+    exactly that commit. Untracked files do not count.
     """
     try:
         head, status = (subprocess.run(["git", *command], cwd=REPO_ROOT, capture_output=True,
                                        text=True, check=True).stdout.strip()
-                        for command in (["rev-parse", "HEAD"], ["status", "--porcelain"]))
+                        for command in (["rev-parse", "HEAD"],
+                                        ["status", "--porcelain", "--untracked-files=no"]))
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
     return head + "-dirty" if status else head
