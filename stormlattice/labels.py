@@ -18,7 +18,7 @@ To write: birth_labels.
 import numpy as np
 from scipy.ndimage import distance_transform_edt
 
-from stormlattice import grid
+from stormlattice import grid, storms
 
 
 def storm_in_window(counts, start, min_cells, persist_frames):
@@ -98,3 +98,30 @@ def birth_labels(counts, known, t0, lead, advected, region, *, min_cells, persis
     out = birth.astype(float)
     out[~region] = np.nan                                   # outside the region: not scored
     return out
+
+def label_day(dbz, advect, leads, region, *, threshold_dbz, min_cells, persist_frames, quiet_frames, tolerance_km, k, history_frames=2):
+    """
+    Birth labels for every issue frame and lead of one storm day.
+
+    dbz: (t, ny, nx) the day's frames. leads: lead times in frames, e.g. (3, 4, 5, 6).
+    advect(history, n_steps): the storm mask of history[-1] carried to frames 1..n_steps after it,
+    (n_steps, ny, nx) bool; history is dbz[t0 - history_frames : t0 + 1].
+    Returns (t0s, leads, labels): (n,), (n,) int and (n, by, bx) float 32.
+    """
+    counts = grid.block_count(storms.storm_mask(dbz, threshold_dbz), k)
+    known = frames_known(dbz)
+    n_steps = max(leads) + persist_frames - 1                       # furthest frame any window reaches
+    t0s, lead_list, out = [], [], []
+    for t0 in range(history_frames, len(dbz) - n_steps):
+        if not known[t0 - history_frames:t0 + 1].all():
+            continue                                                # can't estimate motion, skip t0
+        advected = advect(dbz[t0 - history_frames:t0 + 1], n_steps)
+        for lead in leads:
+            window = advected[lead - 1:lead - 1 + persist_frames]   # frames t0+lead, t0+lead+1
+            out.append(birth_labels(counts, known, t0, lead, window, region,
+                                    min_cells=min_cells, persist_frames=persist_frames,
+                                    quiet_frames=quiet_frames, tolerance_km=tolerance_km, k=k,
+                                    history_frames=history_frames))
+            t0s.append(t0)
+            lead_list.append(lead)
+    return np.array(t0s), np.array(lead_list), np.array(out, dtype=np.float32)

@@ -76,3 +76,23 @@ print("labels t0=3, lead=3:\n", out)
 dbz[2] = np.nan                  # now frame 2 is blank: the motion history is incomplete
 out = labels.birth_labels(counts, labels.frames_known(dbz), 3, 3, advected, region, **rules)
 print("frame 2 blank      :", np.isnan(out).all())
+
+# --- chunk 6: label a whole (tiny) day, with persistence standing in for advection ---
+
+def persistence(history, n_steps):
+    """Stand-in for advection: the t0 storm mask, unchanged, at every future frame."""
+    mask = storms.storm_mask(history[-1], 35.0)
+    return np.repeat(mask[None], n_steps, axis=0)       # (n_steps, ny, nx)
+
+dbz = np.full((20, 8, 16), -32.0)       # 20 frames, 2 x 4 blocks
+dbz[10:14, 0:2, 0:2] = 45.0             # one storm forms in block (0, 0) at frame 10, lasts 4 frames
+dbz[15] = np.nan                        # one blank frame
+region = np.ones((2, 4), dtype=bool)
+rules = {"threshold_dbz": 35.0, "min_cells": 4, "persist_frames": 2, "quiet_frames": 2,
+         "tolerance_km": 0.0, "k": 4}
+
+t0s, leads, y = labels.label_day(dbz, persistence, (3, 4, 5, 6), region, **rules)
+print("rows, label shape :", len(t0s), y.shape, y.dtype)
+births = y[:, 0, 0] == 1
+print("births at (t0, lead):", list(zip(t0s[births].tolist(), leads[births].tolist())))
+print("all-NaN rows        :", int(np.isnan(y).all(axis=(1, 2)).sum()))
