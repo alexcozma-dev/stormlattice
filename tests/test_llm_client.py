@@ -13,6 +13,7 @@ from stormlattice.llm.client import LLMConfig, LLMError, cache_key, complete_jso
 from stormlattice.llm.guardrails import ungrounded_numbers
 
 KEY = "FAKE-KEY-0123456789"
+OTHER_KEY = "FAKE-KEY-9876543210"
 
 
 class Answer(BaseModel):
@@ -68,6 +69,7 @@ def no_network():
 
 
 GOOD = json.dumps({"level": "amber", "note": "storms near the route"})
+OVERLOADED = (503, {"error": {"code": 503, "message": "The model is overloaded."}})
 
 
 def test_gemini_request_and_answer(tmp_path):
@@ -195,9 +197,9 @@ def test_key_never_reaches_logs_errors_or_repr(tmp_path, caplog, make):
     llm = make(tmp_path)
     # a provider that echoes the key back in its error message
     api = FakeAPI((429, {"error": {"code": 429, "message": f"quota exceeded for key {KEY}"}}))
-    with pytest.raises(LLMError, match="HTTP 429") as raised:
+    with pytest.raises(LLMError, match=r"quota exceeded \(429\)") as raised:
         complete_json("q", Answer, llm, transport=api.transport())
-    assert "quota exceeded" in str(raised.value)
+    assert "for key [key]" in str(raised.value)     # the provider's body is there, with the key blanked
     assert KEY not in str(raised.value)
     assert "HTTP Request" in caplog.text        # httpx did log the request, so the next line means something
     assert KEY not in caplog.text
@@ -205,11 +207,85 @@ def test_key_never_reaches_logs_errors_or_repr(tmp_path, caplog, make):
 
 
 def test_network_failure_raises_llm_error_without_the_key(tmp_path):
+    calls, slept = [], []
+
     def handler(request):
+        calls.append(request)
         raise httpx.ConnectError("connection refused", request=request)
     with pytest.raises(LLMError, match="request failed") as raised:
-        complete_json("q", Answer, gemini(tmp_path), transport=httpx.MockTransport(handler))
+        complete_json("q", Answer, gemini(tmp_path), transport=httpx.MockTransport(handler),
+                      sleep=slept.append)
+    assert len(calls) == 3
+    assert slept == [1.0, 2.0]
     assert KEY not in str(raised.value)
+
+
+def test_dropped_connection_is_asked_again_until_it_answers(tmp_path):
+    calls, slept = [], []
+
+    def handler(request):
+        calls.append(request)
+        if len(calls) < 3:
+            raise httpx.ReadError("connection reset by peer", request=request)
+        return httpx.Response(200, json=gemini_reply(GOOD))
+    out = complete_json("q", Answer, gemini(tmp_path), transport=httpx.MockTransport(handler),
+                        sleep=slept.append)
+    assert out["level"] == "amber"
+    assert len(calls) == 3
+    assert slept == [1.0, 2.0]
+
+
+def test_overloaded_provider_is_asked_again_until_it_answers(tmp_path):
+    api, slept = FakeAPI(OVERLOADED, OVERLOADED, (200, gemini_reply(GOOD))), []
+    out = complete_json("q", Answer, gemini(tmp_path), transport=api.transport(), sleep=slept.append)
+    assert out["level"] == "amber"
+    assert len(api.requests) == 3
+    assert slept == [1.0, 2.0]      # recorded, not slept: 1 s after the first 503, 2 s after the second
+
+
+def test_429_is_not_retried(tmp_path):
+    api, slept = FakeAPI((429, {"error": {"code": 429, "message": "Resource exhausted"}})), []
+    with pytest.raises(LLMError, match=r"gemini quota exceeded \(429\).*Resource exhausted"):
+        complete_json("q", Answer, gemini(tmp_path), transport=api.transport(), sleep=slept.append)
+    assert len(api.requests) == 1
+    assert slept == []
+
+
+def with_fallback(tmp_path, fallback_key=OTHER_KEY):
+    """Gemini as the primary provider, OpenRouter (with its own key) as the fallback."""
+    llm = gemini(tmp_path)
+    llm.fallback = openrouter(tmp_path, api_key=fallback_key)
+    return llm
+
+
+def test_fallback_answers_after_the_primary_gives_up(tmp_path):
+    api, slept = FakeAPI(OVERLOADED, OVERLOADED, OVERLOADED, (200, openrouter_reply(GOOD))), []
+    out = complete_json("q", Answer, with_fallback(tmp_path), transport=api.transport(), sleep=slept.append)
+    assert out["level"] == "amber"
+    assert [r.url.host for r in api.requests] == ["generativelanguage.googleapis.com"] * 3 + ["openrouter.ai"]
+    assert api.requests[3].headers["authorization"] == f"Bearer {OTHER_KEY}"
+    assert slept == [1.0, 2.0]
+
+    # the cache record names the provider that answered, not the one that was asked first
+    record = json.loads(next((tmp_path / "llm").iterdir()).read_text())
+    assert (record["provider"], record["model"]) == ("openrouter", "google/gemini-test")
+    assert record["generated_utc"].endswith("Z")
+
+
+def test_fallback_gets_one_request_and_both_failures_are_reported(tmp_path):
+    api, slept = FakeAPI(OVERLOADED, OVERLOADED, OVERLOADED, OVERLOADED), []
+    with pytest.raises(LLMError, match="gemini returned HTTP 503.*fallback: openrouter returned HTTP 503"):
+        complete_json("q", Answer, with_fallback(tmp_path), transport=api.transport(), sleep=slept.append)
+    assert len(api.requests) == 4
+    assert slept == [1.0, 2.0]
+
+
+def test_fallback_without_a_key_is_not_tried(tmp_path):
+    api = FakeAPI(OVERLOADED, OVERLOADED, OVERLOADED)
+    with pytest.raises(LLMError, match="gemini returned HTTP 503"):
+        complete_json("q", Answer, with_fallback(tmp_path, fallback_key=""), transport=api.transport(),
+                      sleep=lambda seconds: None)
+    assert len(api.requests) == 3
 
 
 FACTS = {"ROUTE-1": "route risk 0.41 for a 15:10 UTC departure",
@@ -252,8 +328,11 @@ def test_write_briefing_falls_back_to_the_template(tmp_path):
 
 
 def test_write_briefing_lets_a_provider_failure_through(tmp_path):
+    api, slept = FakeAPI(OVERLOADED, OVERLOADED, OVERLOADED), []
     with pytest.raises(LLMError, match="HTTP 503"):
-        write_briefing(FACTS, gemini(tmp_path), transport=FakeAPI((503, {"error": {}})).transport())
+        write_briefing(FACTS, gemini(tmp_path), transport=api.transport(), sleep=slept.append)
+    assert len(api.requests) == 3
+    assert slept == [1.0, 2.0]
 
 
 def test_load_config_reads_the_environment(tmp_path, monkeypatch):
@@ -262,10 +341,12 @@ def test_load_config_reads_the_environment(tmp_path, monkeypatch):
     monkeypatch.setenv("OPENROUTER_API_KEY", "o-key")
     monkeypatch.delenv("LLM_PROVIDER", raising=False)
     monkeypatch.delenv("LLM_MODEL", raising=False)
+    monkeypatch.delenv("LLM_FALLBACK_PROVIDER", raising=False)
 
     llm = client.load_config()      # Gemini is the default
     assert (llm.provider, llm.model, llm.api_key) == ("gemini", client.DEFAULT_MODEL["gemini"], "g-key")
     assert llm.cache_dir == tmp_path / "llm"
+    assert llm.fallback is None
 
     monkeypatch.setenv("LLM_PROVIDER", "OpenRouter")
     monkeypatch.setenv("LLM_MODEL", "some/model")
@@ -274,6 +355,29 @@ def test_load_config_reads_the_environment(tmp_path, monkeypatch):
 
     monkeypatch.setenv("LLM_PROVIDER", "anthropic")
     with pytest.raises(ValueError, match="gemini or openrouter"):
+        client.load_config()
+
+
+def test_load_config_reads_the_fallback_provider(tmp_path, monkeypatch):
+    monkeypatch.setenv("STORM_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("GEMINI_API_KEY", "g-key")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "o-key")
+    monkeypatch.setenv("LLM_PROVIDER", "gemini")
+    monkeypatch.setenv("LLM_MODEL", "gemini-custom")
+    monkeypatch.setenv("LLM_FALLBACK_PROVIDER", "OpenRouter")
+
+    fallback = client.load_config().fallback
+    # LLM_MODEL belongs to the primary provider, so the fallback takes its own default
+    assert (fallback.provider, fallback.model, fallback.api_key) == (
+        "openrouter", client.DEFAULT_MODEL["openrouter"], "o-key")
+    assert fallback.cache_dir == tmp_path / "llm"
+    assert "o-key" not in repr(client.load_config())
+
+    monkeypatch.setenv("LLM_FALLBACK_PROVIDER", "gemini")       # the primary again: nothing to fall back to
+    assert client.load_config().fallback is None
+
+    monkeypatch.setenv("LLM_FALLBACK_PROVIDER", "anthropic")
+    with pytest.raises(ValueError, match="LLM_FALLBACK_PROVIDER"):
         client.load_config()
 
 
