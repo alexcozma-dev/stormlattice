@@ -8,12 +8,6 @@ Metrics:   CSI at 10/20/30/45/60 min (pixel and 4x4 pooled), Brier skill score v
 from __future__ import annotations
 
 
-def csi(hits: int, misses: int, false_alarms: int) -> float:
-    """Critical success index = hits / (hits + misses + false alarms)."""
-    denom = hits + misses + false_alarms
-    return hits / denom if denom else float("nan")
-
-
 def main() -> None:
     raise NotImplementedError
 

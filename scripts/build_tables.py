@@ -44,12 +44,13 @@ that the labels manifest does not list, or that has no frames file, is counted a
 The script stops if the labels were built for other lead times than forecast.lead_times_min, or
 with another storm threshold than storms.threshold_dbz.
 
-Resumable, like build_labels: a day is already built when its table file exists AND the manifest
-lists it; it is skipped unless --overwrite is given. Files and the manifest are written as .part
-and renamed when complete, and the manifest is saved after every day. If the rules no longer match
-the manifest (settings changed, or the labels were rebuilt under other rules), the script stops;
---overwrite (without --days) then rebuilds the whole split. Labels rebuilt under the same rules
-by a later commit do not count as a change: compare labels_git_commit to see it.
+Resumable, like build_labels: a day is already built when its table file exists, the manifest
+lists it, AND its labels_git_commit is still that day's commit in the labels manifest; it is
+skipped unless --overwrite is given. A day whose labels were rebuilt since is built again.
+Files and the manifest are written as .part and renamed when complete, and the manifest is saved
+after every day. If the rules no longer match the manifest (settings changed, or the labels were
+rebuilt under other rules), the script stops; --overwrite (without --days) then rebuilds the
+whole split.
 
 Days run in parallel, one process per day. --workers 1 runs in this process and stops at the first
 error with its traceback. With more workers a failed day is reported and the others go on.
@@ -172,6 +173,11 @@ def run_days(todo, workers):
                 yield futures[future], e
 
 
+def labels_commit(labels_manifest, day):
+    """The commit that built `day`'s labels: which label build a table came from."""
+    return labels_manifest["days"][day].get("git_commit", "unknown")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Build feature tables for train or validation days")
     parser.add_argument("--split", required=True, choices=("train", "validation", "test"),
@@ -247,14 +253,18 @@ def main(argv=None):
             no_labels.append(day)
         elif not frames_path.exists():
             no_frames.append(day)
-        elif out_path.exists() and day in manifest["days"] and not args.overwrite:
+        elif args.overwrite or not out_path.exists():
+            todo.append((day, frames_path, labels_path, out_path))
+        elif day not in manifest["days"]:
+            # built under other rules, or a crash between writing the file and the manifest
+            print(f"{day} table file not in manifest, rebuilding", flush=True)
+            todo.append((day, frames_path, labels_path, out_path))
+        elif manifest["days"][day].get("labels_git_commit") != labels_commit(labels_manifest, day):
+            print(f"{day} labels rebuilt since this table, rebuilding", flush=True)
+            todo.append((day, frames_path, labels_path, out_path))
+        else:
             n_on_disk += 1
             print(f"{day} already on disk, skipped", flush=True)
-        else:
-            if out_path.exists() and not args.overwrite:
-                # built under other rules, or a crash between writing the file and the manifest
-                print(f"{day} table file not in manifest, rebuilding", flush=True)
-            todo.append((day, frames_path, labels_path, out_path))
     for reason, skipped in (("No labels", no_labels), ("No frames file", no_frames)):
         if skipped:
             print(f"{reason}: {len(skipped)} days (first: {', '.join(skipped[:3])})", flush=True)
@@ -273,9 +283,8 @@ def main(argv=None):
             failed.append(day)
             print(f"[{n}/{len(todo)}] {day} FAILED: {result!r}", flush=True)
             continue
-        # which label build this table came from: that day's own commit in the labels manifest
-        labels_commit = labels_manifest["days"][day].get("git_commit", "unknown")
-        manifest["days"][day] = {**result, "git_commit": commit, "labels_git_commit": labels_commit}
+        manifest["days"][day] = {**result, "git_commit": commit,
+                                 "labels_git_commit": labels_commit(labels_manifest, day)}
         manifest["days"] = dict(sorted(manifest["days"].items()))
         manifest["git_commit"] = commit
         manifest["generated_utc"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")

@@ -36,6 +36,19 @@ features:
 tables:
   train_negative_fraction: 0.02   # tune after the first real label run
 
+birth_model:
+  max_depth: 4
+  learning_rate: 0.05
+  n_estimators: 2000
+  early_stopping_rounds: 50
+  min_child_weight: 100       # large on purpose: the real sample size is the number of days
+  subsample: 0.8
+  colsample_bytree: 0.8
+  device: cpu                 # cuda on titan
+  early_stop_every_nth_day: 5 # every 5th train day (sorted) is held out for early stopping only
+  calibration_bins: 2000
+  climatology_prior_rows: 100 # pull each block x hour toward the domain rate for that hour
+
 checks:
   headroom_distance_km: 10        # "new" storm area lies farther than this from the advected t0 storms
   buffer_test_km: [5, 10, 20]     # route buffers to compare on observed radar

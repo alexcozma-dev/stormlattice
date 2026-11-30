@@ -75,7 +75,8 @@ plain mv and rm so nothing is staged.
       build_replay.py    replay files for one storm day -> web/replay/<YYYYMMDD>/
       build_labels.py    birth labels per storm day -> data/labels/<split>/
       build_tables.py    feature tables per storm day -> data/tables/<split>/
-      to be written:     check_headroom.py, check_labels.py, train_birth.py
+      train_birth.py     birth model, calibrator, climatology and report -> artifacts/birth/
+      to be written:     check_headroom.py, check_labels.py
     tests/               tests/test_<module>.py for each module
     config/              settings.yaml; days.yaml (planned: train/validation/test/replay)
     data/                local cache, never committed: grib/, frames/, live/, and

@@ -3,7 +3,6 @@
 import numpy as np
 from fastapi.testclient import TestClient
 
-from scripts.evaluate import csi
 from stormlattice import grid
 from stormlattice.api.app import app
 from stormlattice.birth_model import probability_to_rate, rate_to_probability
@@ -60,7 +59,3 @@ def test_guardrail_flags_invented_numbers():
     facts = "route risk 0.41, departure 15:10, SIGMET 12E valid to 16:55"
     assert ungrounded_numbers("Risk is 0.41 for a 15:10 departure.", facts) == set()
     assert ungrounded_numbers("Risk is 0.38.", facts) == {"0.38"}
-
-
-def test_csi():
-    assert csi(hits=3, misses=1, false_alarms=1) == 0.6

@@ -185,19 +185,33 @@ def test_main_refuses_labels_built_with_another_storm_threshold(data):
     assert not (data / "tables").exists()
 
 
-def test_main_rebuilds_for_other_label_rules_but_not_for_another_labels_commit(data, capsys):
+def test_main_rebuilds_a_day_whose_labels_were_rebuilt(data, capsys):
+    write_day(data / "frames" / "20220605.npz")                         # a second day with labels
+    build_labels.main(["--split", "train", "--days", "20220605", "--workers", "1"])
     build_tables.main(["--split", "train", "--workers", "1"])
     path = data / "labels" / "train" / "manifest.json"
     tables_path = data / "tables" / "train" / "manifest.json"
     labels_manifest = json.loads(path.read_text())
 
-    # the same labels rules, built again by a later commit: the tables still count as built
+    # DAY's labels are built again by a later commit, under the same rules: only DAY is rebuilt
     labels_manifest["git_commit"] = labels_manifest["days"][DAY]["git_commit"] = "a-later-label-run"
     path.write_text(json.dumps(labels_manifest))
     capsys.readouterr()
     build_tables.main(["--split", "train", "--workers", "1"])
+    printed = capsys.readouterr().out
+    assert f"{DAY} labels rebuilt since this table, rebuilding" in printed
+    assert "20220605 already on disk, skipped" in printed and "Built 1 days" in printed
+    assert json.loads(tables_path.read_text())["days"][DAY]["labels_git_commit"] == "a-later-label-run"
+
+    build_tables.main(["--split", "train", "--workers", "1"])          # now both are up to date
     assert f"{DAY} already on disk, skipped" in capsys.readouterr().out
-    assert json.loads(tables_path.read_text())["days"][DAY]["labels_git_commit"] != "a-later-label-run"
+
+
+def test_main_stops_for_other_label_rules(data):
+    build_tables.main(["--split", "train", "--workers", "1"])
+    path = data / "labels" / "train" / "manifest.json"
+    tables_path = data / "tables" / "train" / "manifest.json"
+    labels_manifest = json.loads(path.read_text())
 
     # another label rule: the tables no longer match their labels
     labels_manifest["rules"]["tolerance_km"] = 5.0
@@ -209,4 +223,3 @@ def test_main_rebuilds_for_other_label_rules_but_not_for_another_labels_commit(d
     build_tables.main(["--split", "train", "--workers", "1", "--overwrite"])
     manifest = json.loads(tables_path.read_text())
     assert manifest["rules"]["labels_rules"]["tolerance_km"] == 5.0 and list(manifest["days"]) == [DAY]
-    assert manifest["days"][DAY]["labels_git_commit"] == "a-later-label-run"
