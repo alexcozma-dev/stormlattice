@@ -47,6 +47,7 @@ OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 DEFAULT_MODEL = {"gemini": "gemini-3.8-flash", "openrouter": "google/gemini-3.8-flash"}
 KEY_NAME = {"gemini": "GEMINI_API_KEY", "openrouter": "OPENROUTER_API_KEY"}
 TIMEOUT_S = 30.0
+OPENROUTER_MAX_TOKENS = 2048            # answer budget; OpenRouter checks the key's limit against it
 RETRY_STATUSES = (500, 502, 503, 504)   # the provider's side, usually overload; worth asking again
 # An overloaded server also drops connections: before replying (RemoteProtocolError) or part-way (ReadError).
 RETRY_ERRORS = (httpx.TimeoutException, httpx.ConnectError, httpx.ReadError, httpx.RemoteProtocolError)
@@ -273,6 +274,9 @@ def _openrouter_request(llm: LLMConfig, prompt: str, system: str, json_schema: d
                             "json_schema": {"name": schema_name, "strict": True, "schema": json_schema}},
         # Without this, a backend that can't enforce a schema would get the request and ignore the schema.
         "provider": {"require_parameters": True},
+        # Without a cap OpenRouter reserves the model's maximum answer (65536 tokens), and a key with a
+        # spending limit is refused (HTTP 402) before a model runs.
+        "max_tokens": OPENROUTER_MAX_TOKENS,
     }
     return OPENROUTER_URL, headers, body
 

@@ -110,6 +110,7 @@ def test_openrouter_request_and_answer(tmp_path):
                             "json_schema": {"name": "Answer", "strict": True,
                                             "schema": Answer.model_json_schema()}},
         "provider": {"require_parameters": True},
+        "max_tokens": 2048,
     }
 
 
