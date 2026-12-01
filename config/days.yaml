@@ -230,4 +230,14 @@ test:
   - "20260827"
   - "20260830"
 
-replay: []
+# Replay days: chosen before any test score, on 2026-12-01 (UTC), by scripts/select_replay_days.py
+# from observed radar alone.
+# Rule: per test day, the storm cells (35 dBZ or more) within 50 km of the SunTrax-MCO route,
+# added up over the frames from 16:00 up to 24:00 UTC. The three days, in this order:
+#   the busiest day (20260806, 38023 storm cells)
+#   the median of the days with a sum above 0, the lower one of two (20260725, 5099 storm cells)
+#   the quietest day with radar coverage in at least 90% of those frames (20260604, 0 storm cells)
+replay:
+  - "20260806"
+  - "20260725"
+  - "20260604"
