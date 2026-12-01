@@ -1,0 +1,2042 @@
+{
+ "mode": "replay",
+ "day": "20260604",
+ "split": "test",
+ "source": "NOAA MRMS MergedReflectivityQCComposite_00.50, s3://noaa-mrms-pds",
+ "built_utc": "2026-12-01T06:54:19Z",
+ "bounds": {
+  "lat_min": 23.8,
+  "lat_max": 31.0,
+  "lon_min": -87.52,
+  "lon_max": -78.4
+ },
+ "legend": [
+  {
+   "dbz": 15,
+   "rgb": "#0300f4"
+  },
+  {
+   "dbz": 20,
+   "rgb": "#02fd02"
+  },
+  {
+   "dbz": 25,
+   "rgb": "#01c501"
+  },
+  {
+   "dbz": 30,
+   "rgb": "#008e00"
+  },
+  {
+   "dbz": 35,
+   "rgb": "#fdf802"
+  },
+  {
+   "dbz": 40,
+   "rgb": "#e5bc00"
+  },
+  {
+   "dbz": 45,
+   "rgb": "#fd9500"
+  },
+  {
+   "dbz": 50,
+   "rgb": "#fd0000"
+  },
+  {
+   "dbz": 55,
+   "rgb": "#d40000"
+  },
+  {
+   "dbz": 60,
+   "rgb": "#bc0000"
+  },
+  {
+   "dbz": 65,
+   "rgb": "#f800fd"
+  },
+  {
+   "dbz": 70,
+   "rgb": "#9854c6"
+  },
+  {
+   "dbz": 75,
+   "rgb": "#fdfdfd"
+  }
+ ],
+ "route": {
+  "suntrax_lonlat": [
+   -81.82897,
+   28.11423
+  ],
+  "mco_lonlat": [
+   -81.31046,
+   28.42444
+  ]
+ },
+ "birth_legend": [
+  {
+   "percent": 0.1,
+   "rgb": "#dad0f7"
+  },
+  {
+   "percent": 0.3,
+   "rgb": "#b8a3f0"
+  },
+  {
+   "percent": 1.0,
+   "rgb": "#9272e4"
+  },
+  {
+   "percent": 3.0,
+   "rgb": "#6942c9"
+  },
+  {
+   "percent": 10.0,
+   "rgb": "#421c94"
+  }
+ ],
+ "model": {
+  "trained_commit": "8efbc852e204b39932a9302c2547bfcb9a0646ec-dirty",
+  "validation_bss_raw": 0.002467728505265332,
+  "test_capture1_core": 0.16714983240698816,
+  "test_capture1_clim": 0.030532822490964694,
+  "capture1_interval95": [
+   0.1396597114389647,
+   0.19650845514673052
+  ],
+  "test_auc_core": 0.8808495002690916,
+  "test_bss_core": 0.0022702262708228504,
+  "interval95": [
+   0.001800491956074546,
+   0.0027299500569190394
+  ],
+  "test_days": 31
+ },
+ "frames": [
+  {
+   "time_utc": "2026-06-04T10:00:37Z",
+   "obs": "obs_1000.png",
+   "route": "route_1000.json",
+   "births": null
+  },
+  {
+   "time_utc": "2026-06-04T10:10:37Z",
+   "obs": "obs_1010.png",
+   "route": "route_1010.json",
+   "births": null
+  },
+  {
+   "time_utc": "2026-06-04T10:20:37Z",
+   "obs": "obs_1020.png",
+   "route": "route_1020.json",
+   "births": {
+    "10": "birth_1020_10.png",
+    "20": "birth_1020_20.png",
+    "30": "birth_1020_30.png",
+    "40": "birth_1020_40.png",
+    "50": "birth_1020_50.png",
+    "60": "birth_1020_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T10:30:40Z",
+   "obs": "obs_1030.png",
+   "route": "route_1030.json",
+   "births": {
+    "10": "birth_1030_10.png",
+    "20": "birth_1030_20.png",
+    "30": "birth_1030_30.png",
+    "40": "birth_1030_40.png",
+    "50": "birth_1030_50.png",
+    "60": "birth_1030_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T10:40:38Z",
+   "obs": "obs_1040.png",
+   "route": "route_1040.json",
+   "births": {
+    "10": "birth_1040_10.png",
+    "20": "birth_1040_20.png",
+    "30": "birth_1040_30.png",
+    "40": "birth_1040_40.png",
+    "50": "birth_1040_50.png",
+    "60": "birth_1040_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T10:50:37Z",
+   "obs": "obs_1050.png",
+   "route": "route_1050.json",
+   "births": {
+    "10": "birth_1050_10.png",
+    "20": "birth_1050_20.png",
+    "30": "birth_1050_30.png",
+    "40": "birth_1050_40.png",
+    "50": "birth_1050_50.png",
+    "60": "birth_1050_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T11:00:37Z",
+   "obs": "obs_1100.png",
+   "route": "route_1100.json",
+   "births": {
+    "10": "birth_1100_10.png",
+    "20": "birth_1100_20.png",
+    "30": "birth_1100_30.png",
+    "40": "birth_1100_40.png",
+    "50": "birth_1100_50.png",
+    "60": "birth_1100_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T11:10:39Z",
+   "obs": "obs_1110.png",
+   "route": "route_1110.json",
+   "births": {
+    "10": "birth_1110_10.png",
+    "20": "birth_1110_20.png",
+    "30": "birth_1110_30.png",
+    "40": "birth_1110_40.png",
+    "50": "birth_1110_50.png",
+    "60": "birth_1110_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T11:20:40Z",
+   "obs": "obs_1120.png",
+   "route": "route_1120.json",
+   "births": {
+    "10": "birth_1120_10.png",
+    "20": "birth_1120_20.png",
+    "30": "birth_1120_30.png",
+    "40": "birth_1120_40.png",
+    "50": "birth_1120_50.png",
+    "60": "birth_1120_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T11:30:38Z",
+   "obs": "obs_1130.png",
+   "route": "route_1130.json",
+   "births": {
+    "10": "birth_1130_10.png",
+    "20": "birth_1130_20.png",
+    "30": "birth_1130_30.png",
+    "40": "birth_1130_40.png",
+    "50": "birth_1130_50.png",
+    "60": "birth_1130_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T11:40:36Z",
+   "obs": "obs_1140.png",
+   "route": "route_1140.json",
+   "births": {
+    "10": "birth_1140_10.png",
+    "20": "birth_1140_20.png",
+    "30": "birth_1140_30.png",
+    "40": "birth_1140_40.png",
+    "50": "birth_1140_50.png",
+    "60": "birth_1140_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T11:50:39Z",
+   "obs": "obs_1150.png",
+   "route": "route_1150.json",
+   "births": {
+    "10": "birth_1150_10.png",
+    "20": "birth_1150_20.png",
+    "30": "birth_1150_30.png",
+    "40": "birth_1150_40.png",
+    "50": "birth_1150_50.png",
+    "60": "birth_1150_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T12:00:36Z",
+   "obs": "obs_1200.png",
+   "route": "route_1200.json",
+   "births": {
+    "10": "birth_1200_10.png",
+    "20": "birth_1200_20.png",
+    "30": "birth_1200_30.png",
+    "40": "birth_1200_40.png",
+    "50": "birth_1200_50.png",
+    "60": "birth_1200_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T12:10:41Z",
+   "obs": "obs_1210.png",
+   "route": "route_1210.json",
+   "births": {
+    "10": "birth_1210_10.png",
+    "20": "birth_1210_20.png",
+    "30": "birth_1210_30.png",
+    "40": "birth_1210_40.png",
+    "50": "birth_1210_50.png",
+    "60": "birth_1210_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T12:20:40Z",
+   "obs": "obs_1220.png",
+   "route": "route_1220.json",
+   "births": {
+    "10": "birth_1220_10.png",
+    "20": "birth_1220_20.png",
+    "30": "birth_1220_30.png",
+    "40": "birth_1220_40.png",
+    "50": "birth_1220_50.png",
+    "60": "birth_1220_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T12:30:39Z",
+   "obs": "obs_1230.png",
+   "route": "route_1230.json",
+   "births": {
+    "10": "birth_1230_10.png",
+    "20": "birth_1230_20.png",
+    "30": "birth_1230_30.png",
+    "40": "birth_1230_40.png",
+    "50": "birth_1230_50.png",
+    "60": "birth_1230_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T12:40:39Z",
+   "obs": "obs_1240.png",
+   "route": "route_1240.json",
+   "births": {
+    "10": "birth_1240_10.png",
+    "20": "birth_1240_20.png",
+    "30": "birth_1240_30.png",
+    "40": "birth_1240_40.png",
+    "50": "birth_1240_50.png",
+    "60": "birth_1240_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T12:50:40Z",
+   "obs": "obs_1250.png",
+   "route": "route_1250.json",
+   "births": {
+    "10": "birth_1250_10.png",
+    "20": "birth_1250_20.png",
+    "30": "birth_1250_30.png",
+    "40": "birth_1250_40.png",
+    "50": "birth_1250_50.png",
+    "60": "birth_1250_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T13:00:38Z",
+   "obs": "obs_1300.png",
+   "route": "route_1300.json",
+   "births": {
+    "10": "birth_1300_10.png",
+    "20": "birth_1300_20.png",
+    "30": "birth_1300_30.png",
+    "40": "birth_1300_40.png",
+    "50": "birth_1300_50.png",
+    "60": "birth_1300_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T13:10:39Z",
+   "obs": "obs_1310.png",
+   "route": "route_1310.json",
+   "births": {
+    "10": "birth_1310_10.png",
+    "20": "birth_1310_20.png",
+    "30": "birth_1310_30.png",
+    "40": "birth_1310_40.png",
+    "50": "birth_1310_50.png",
+    "60": "birth_1310_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T13:20:38Z",
+   "obs": "obs_1320.png",
+   "route": "route_1320.json",
+   "births": {
+    "10": "birth_1320_10.png",
+    "20": "birth_1320_20.png",
+    "30": "birth_1320_30.png",
+    "40": "birth_1320_40.png",
+    "50": "birth_1320_50.png",
+    "60": "birth_1320_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T13:30:39Z",
+   "obs": "obs_1330.png",
+   "route": "route_1330.json",
+   "births": {
+    "10": "birth_1330_10.png",
+    "20": "birth_1330_20.png",
+    "30": "birth_1330_30.png",
+    "40": "birth_1330_40.png",
+    "50": "birth_1330_50.png",
+    "60": "birth_1330_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T13:40:40Z",
+   "obs": "obs_1340.png",
+   "route": "route_1340.json",
+   "births": {
+    "10": "birth_1340_10.png",
+    "20": "birth_1340_20.png",
+    "30": "birth_1340_30.png",
+    "40": "birth_1340_40.png",
+    "50": "birth_1340_50.png",
+    "60": "birth_1340_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T13:50:39Z",
+   "obs": "obs_1350.png",
+   "route": "route_1350.json",
+   "births": {
+    "10": "birth_1350_10.png",
+    "20": "birth_1350_20.png",
+    "30": "birth_1350_30.png",
+    "40": "birth_1350_40.png",
+    "50": "birth_1350_50.png",
+    "60": "birth_1350_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T14:00:42Z",
+   "obs": "obs_1400.png",
+   "route": "route_1400.json",
+   "births": {
+    "10": "birth_1400_10.png",
+    "20": "birth_1400_20.png",
+    "30": "birth_1400_30.png",
+    "40": "birth_1400_40.png",
+    "50": "birth_1400_50.png",
+    "60": "birth_1400_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T14:10:41Z",
+   "obs": "obs_1410.png",
+   "route": "route_1410.json",
+   "births": {
+    "10": "birth_1410_10.png",
+    "20": "birth_1410_20.png",
+    "30": "birth_1410_30.png",
+    "40": "birth_1410_40.png",
+    "50": "birth_1410_50.png",
+    "60": "birth_1410_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T14:20:42Z",
+   "obs": "obs_1420.png",
+   "route": "route_1420.json",
+   "births": {
+    "10": "birth_1420_10.png",
+    "20": "birth_1420_20.png",
+    "30": "birth_1420_30.png",
+    "40": "birth_1420_40.png",
+    "50": "birth_1420_50.png",
+    "60": "birth_1420_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T14:30:39Z",
+   "obs": "obs_1430.png",
+   "route": "route_1430.json",
+   "births": {
+    "10": "birth_1430_10.png",
+    "20": "birth_1430_20.png",
+    "30": "birth_1430_30.png",
+    "40": "birth_1430_40.png",
+    "50": "birth_1430_50.png",
+    "60": "birth_1430_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T14:40:40Z",
+   "obs": "obs_1440.png",
+   "route": "route_1440.json",
+   "births": {
+    "10": "birth_1440_10.png",
+    "20": "birth_1440_20.png",
+    "30": "birth_1440_30.png",
+    "40": "birth_1440_40.png",
+    "50": "birth_1440_50.png",
+    "60": "birth_1440_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T14:50:41Z",
+   "obs": "obs_1450.png",
+   "route": "route_1450.json",
+   "births": {
+    "10": "birth_1450_10.png",
+    "20": "birth_1450_20.png",
+    "30": "birth_1450_30.png",
+    "40": "birth_1450_40.png",
+    "50": "birth_1450_50.png",
+    "60": "birth_1450_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T15:00:41Z",
+   "obs": "obs_1500.png",
+   "route": "route_1500.json",
+   "births": {
+    "10": "birth_1500_10.png",
+    "20": "birth_1500_20.png",
+    "30": "birth_1500_30.png",
+    "40": "birth_1500_40.png",
+    "50": "birth_1500_50.png",
+    "60": "birth_1500_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T15:10:42Z",
+   "obs": "obs_1510.png",
+   "route": "route_1510.json",
+   "births": {
+    "10": "birth_1510_10.png",
+    "20": "birth_1510_20.png",
+    "30": "birth_1510_30.png",
+    "40": "birth_1510_40.png",
+    "50": "birth_1510_50.png",
+    "60": "birth_1510_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T15:20:38Z",
+   "obs": "obs_1520.png",
+   "route": "route_1520.json",
+   "births": {
+    "10": "birth_1520_10.png",
+    "20": "birth_1520_20.png",
+    "30": "birth_1520_30.png",
+    "40": "birth_1520_40.png",
+    "50": "birth_1520_50.png",
+    "60": "birth_1520_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T15:30:36Z",
+   "obs": "obs_1530.png",
+   "route": "route_1530.json",
+   "births": {
+    "10": "birth_1530_10.png",
+    "20": "birth_1530_20.png",
+    "30": "birth_1530_30.png",
+    "40": "birth_1530_40.png",
+    "50": "birth_1530_50.png",
+    "60": "birth_1530_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T15:40:37Z",
+   "obs": "obs_1540.png",
+   "route": "route_1540.json",
+   "births": {
+    "10": "birth_1540_10.png",
+    "20": "birth_1540_20.png",
+    "30": "birth_1540_30.png",
+    "40": "birth_1540_40.png",
+    "50": "birth_1540_50.png",
+    "60": "birth_1540_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T15:50:37Z",
+   "obs": "obs_1550.png",
+   "route": "route_1550.json",
+   "births": {
+    "10": "birth_1550_10.png",
+    "20": "birth_1550_20.png",
+    "30": "birth_1550_30.png",
+    "40": "birth_1550_40.png",
+    "50": "birth_1550_50.png",
+    "60": "birth_1550_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T16:00:38Z",
+   "obs": "obs_1600.png",
+   "route": "route_1600.json",
+   "births": {
+    "10": "birth_1600_10.png",
+    "20": "birth_1600_20.png",
+    "30": "birth_1600_30.png",
+    "40": "birth_1600_40.png",
+    "50": "birth_1600_50.png",
+    "60": "birth_1600_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T16:10:40Z",
+   "obs": "obs_1610.png",
+   "route": "route_1610.json",
+   "births": {
+    "10": "birth_1610_10.png",
+    "20": "birth_1610_20.png",
+    "30": "birth_1610_30.png",
+    "40": "birth_1610_40.png",
+    "50": "birth_1610_50.png",
+    "60": "birth_1610_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T16:20:41Z",
+   "obs": "obs_1620.png",
+   "route": "route_1620.json",
+   "births": {
+    "10": "birth_1620_10.png",
+    "20": "birth_1620_20.png",
+    "30": "birth_1620_30.png",
+    "40": "birth_1620_40.png",
+    "50": "birth_1620_50.png",
+    "60": "birth_1620_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T16:30:40Z",
+   "obs": "obs_1630.png",
+   "route": "route_1630.json",
+   "births": {
+    "10": "birth_1630_10.png",
+    "20": "birth_1630_20.png",
+    "30": "birth_1630_30.png",
+    "40": "birth_1630_40.png",
+    "50": "birth_1630_50.png",
+    "60": "birth_1630_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T16:40:42Z",
+   "obs": "obs_1640.png",
+   "route": "route_1640.json",
+   "births": {
+    "10": "birth_1640_10.png",
+    "20": "birth_1640_20.png",
+    "30": "birth_1640_30.png",
+    "40": "birth_1640_40.png",
+    "50": "birth_1640_50.png",
+    "60": "birth_1640_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T16:50:40Z",
+   "obs": "obs_1650.png",
+   "route": "route_1650.json",
+   "births": {
+    "10": "birth_1650_10.png",
+    "20": "birth_1650_20.png",
+    "30": "birth_1650_30.png",
+    "40": "birth_1650_40.png",
+    "50": "birth_1650_50.png",
+    "60": "birth_1650_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T17:00:37Z",
+   "obs": "obs_1700.png",
+   "route": "route_1700.json",
+   "births": {
+    "10": "birth_1700_10.png",
+    "20": "birth_1700_20.png",
+    "30": "birth_1700_30.png",
+    "40": "birth_1700_40.png",
+    "50": "birth_1700_50.png",
+    "60": "birth_1700_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T17:10:41Z",
+   "obs": "obs_1710.png",
+   "route": "route_1710.json",
+   "births": {
+    "10": "birth_1710_10.png",
+    "20": "birth_1710_20.png",
+    "30": "birth_1710_30.png",
+    "40": "birth_1710_40.png",
+    "50": "birth_1710_50.png",
+    "60": "birth_1710_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T17:20:41Z",
+   "obs": "obs_1720.png",
+   "route": "route_1720.json",
+   "births": {
+    "10": "birth_1720_10.png",
+    "20": "birth_1720_20.png",
+    "30": "birth_1720_30.png",
+    "40": "birth_1720_40.png",
+    "50": "birth_1720_50.png",
+    "60": "birth_1720_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T17:30:40Z",
+   "obs": "obs_1730.png",
+   "route": "route_1730.json",
+   "births": {
+    "10": "birth_1730_10.png",
+    "20": "birth_1730_20.png",
+    "30": "birth_1730_30.png",
+    "40": "birth_1730_40.png",
+    "50": "birth_1730_50.png",
+    "60": "birth_1730_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T17:40:40Z",
+   "obs": "obs_1740.png",
+   "route": "route_1740.json",
+   "births": {
+    "10": "birth_1740_10.png",
+    "20": "birth_1740_20.png",
+    "30": "birth_1740_30.png",
+    "40": "birth_1740_40.png",
+    "50": "birth_1740_50.png",
+    "60": "birth_1740_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T17:50:40Z",
+   "obs": "obs_1750.png",
+   "route": "route_1750.json",
+   "births": {
+    "10": "birth_1750_10.png",
+    "20": "birth_1750_20.png",
+    "30": "birth_1750_30.png",
+    "40": "birth_1750_40.png",
+    "50": "birth_1750_50.png",
+    "60": "birth_1750_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T18:00:40Z",
+   "obs": "obs_1800.png",
+   "route": "route_1800.json",
+   "births": {
+    "10": "birth_1800_10.png",
+    "20": "birth_1800_20.png",
+    "30": "birth_1800_30.png",
+    "40": "birth_1800_40.png",
+    "50": "birth_1800_50.png",
+    "60": "birth_1800_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T18:10:40Z",
+   "obs": "obs_1810.png",
+   "route": "route_1810.json",
+   "births": {
+    "10": "birth_1810_10.png",
+    "20": "birth_1810_20.png",
+    "30": "birth_1810_30.png",
+    "40": "birth_1810_40.png",
+    "50": "birth_1810_50.png",
+    "60": "birth_1810_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T18:20:40Z",
+   "obs": "obs_1820.png",
+   "route": "route_1820.json",
+   "births": {
+    "10": "birth_1820_10.png",
+    "20": "birth_1820_20.png",
+    "30": "birth_1820_30.png",
+    "40": "birth_1820_40.png",
+    "50": "birth_1820_50.png",
+    "60": "birth_1820_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T18:30:39Z",
+   "obs": "obs_1830.png",
+   "route": "route_1830.json",
+   "births": {
+    "10": "birth_1830_10.png",
+    "20": "birth_1830_20.png",
+    "30": "birth_1830_30.png",
+    "40": "birth_1830_40.png",
+    "50": "birth_1830_50.png",
+    "60": "birth_1830_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T18:40:41Z",
+   "obs": "obs_1840.png",
+   "route": "route_1840.json",
+   "births": {
+    "10": "birth_1840_10.png",
+    "20": "birth_1840_20.png",
+    "30": "birth_1840_30.png",
+    "40": "birth_1840_40.png",
+    "50": "birth_1840_50.png",
+    "60": "birth_1840_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T18:50:39Z",
+   "obs": "obs_1850.png",
+   "route": "route_1850.json",
+   "births": {
+    "10": "birth_1850_10.png",
+    "20": "birth_1850_20.png",
+    "30": "birth_1850_30.png",
+    "40": "birth_1850_40.png",
+    "50": "birth_1850_50.png",
+    "60": "birth_1850_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T19:00:41Z",
+   "obs": "obs_1900.png",
+   "route": "route_1900.json",
+   "births": {
+    "10": "birth_1900_10.png",
+    "20": "birth_1900_20.png",
+    "30": "birth_1900_30.png",
+    "40": "birth_1900_40.png",
+    "50": "birth_1900_50.png",
+    "60": "birth_1900_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T19:10:39Z",
+   "obs": "obs_1910.png",
+   "route": "route_1910.json",
+   "births": {
+    "10": "birth_1910_10.png",
+    "20": "birth_1910_20.png",
+    "30": "birth_1910_30.png",
+    "40": "birth_1910_40.png",
+    "50": "birth_1910_50.png",
+    "60": "birth_1910_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T19:20:40Z",
+   "obs": "obs_1920.png",
+   "route": "route_1920.json",
+   "births": {
+    "10": "birth_1920_10.png",
+    "20": "birth_1920_20.png",
+    "30": "birth_1920_30.png",
+    "40": "birth_1920_40.png",
+    "50": "birth_1920_50.png",
+    "60": "birth_1920_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T19:30:40Z",
+   "obs": "obs_1930.png",
+   "route": "route_1930.json",
+   "births": {
+    "10": "birth_1930_10.png",
+    "20": "birth_1930_20.png",
+    "30": "birth_1930_30.png",
+    "40": "birth_1930_40.png",
+    "50": "birth_1930_50.png",
+    "60": "birth_1930_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T19:40:41Z",
+   "obs": "obs_1940.png",
+   "route": "route_1940.json",
+   "births": {
+    "10": "birth_1940_10.png",
+    "20": "birth_1940_20.png",
+    "30": "birth_1940_30.png",
+    "40": "birth_1940_40.png",
+    "50": "birth_1940_50.png",
+    "60": "birth_1940_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T19:50:41Z",
+   "obs": "obs_1950.png",
+   "route": "route_1950.json",
+   "births": {
+    "10": "birth_1950_10.png",
+    "20": "birth_1950_20.png",
+    "30": "birth_1950_30.png",
+    "40": "birth_1950_40.png",
+    "50": "birth_1950_50.png",
+    "60": "birth_1950_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T20:00:40Z",
+   "obs": "obs_2000.png",
+   "route": "route_2000.json",
+   "births": {
+    "10": "birth_2000_10.png",
+    "20": "birth_2000_20.png",
+    "30": "birth_2000_30.png",
+    "40": "birth_2000_40.png",
+    "50": "birth_2000_50.png",
+    "60": "birth_2000_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T20:10:40Z",
+   "obs": "obs_2010.png",
+   "route": "route_2010.json",
+   "births": {
+    "10": "birth_2010_10.png",
+    "20": "birth_2010_20.png",
+    "30": "birth_2010_30.png",
+    "40": "birth_2010_40.png",
+    "50": "birth_2010_50.png",
+    "60": "birth_2010_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T20:20:41Z",
+   "obs": "obs_2020.png",
+   "route": "route_2020.json",
+   "births": {
+    "10": "birth_2020_10.png",
+    "20": "birth_2020_20.png",
+    "30": "birth_2020_30.png",
+    "40": "birth_2020_40.png",
+    "50": "birth_2020_50.png",
+    "60": "birth_2020_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T20:30:40Z",
+   "obs": "obs_2030.png",
+   "route": "route_2030.json",
+   "births": {
+    "10": "birth_2030_10.png",
+    "20": "birth_2030_20.png",
+    "30": "birth_2030_30.png",
+    "40": "birth_2030_40.png",
+    "50": "birth_2030_50.png",
+    "60": "birth_2030_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T20:40:41Z",
+   "obs": "obs_2040.png",
+   "route": "route_2040.json",
+   "births": {
+    "10": "birth_2040_10.png",
+    "20": "birth_2040_20.png",
+    "30": "birth_2040_30.png",
+    "40": "birth_2040_40.png",
+    "50": "birth_2040_50.png",
+    "60": "birth_2040_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T20:50:42Z",
+   "obs": "obs_2050.png",
+   "route": "route_2050.json",
+   "births": {
+    "10": "birth_2050_10.png",
+    "20": "birth_2050_20.png",
+    "30": "birth_2050_30.png",
+    "40": "birth_2050_40.png",
+    "50": "birth_2050_50.png",
+    "60": "birth_2050_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T21:00:42Z",
+   "obs": "obs_2100.png",
+   "route": "route_2100.json",
+   "births": {
+    "10": "birth_2100_10.png",
+    "20": "birth_2100_20.png",
+    "30": "birth_2100_30.png",
+    "40": "birth_2100_40.png",
+    "50": "birth_2100_50.png",
+    "60": "birth_2100_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T21:10:38Z",
+   "obs": "obs_2110.png",
+   "route": "route_2110.json",
+   "births": {
+    "10": "birth_2110_10.png",
+    "20": "birth_2110_20.png",
+    "30": "birth_2110_30.png",
+    "40": "birth_2110_40.png",
+    "50": "birth_2110_50.png",
+    "60": "birth_2110_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T21:20:41Z",
+   "obs": "obs_2120.png",
+   "route": "route_2120.json",
+   "births": {
+    "10": "birth_2120_10.png",
+    "20": "birth_2120_20.png",
+    "30": "birth_2120_30.png",
+    "40": "birth_2120_40.png",
+    "50": "birth_2120_50.png",
+    "60": "birth_2120_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T21:30:40Z",
+   "obs": "obs_2130.png",
+   "route": "route_2130.json",
+   "births": {
+    "10": "birth_2130_10.png",
+    "20": "birth_2130_20.png",
+    "30": "birth_2130_30.png",
+    "40": "birth_2130_40.png",
+    "50": "birth_2130_50.png",
+    "60": "birth_2130_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T21:40:40Z",
+   "obs": "obs_2140.png",
+   "route": "route_2140.json",
+   "births": {
+    "10": "birth_2140_10.png",
+    "20": "birth_2140_20.png",
+    "30": "birth_2140_30.png",
+    "40": "birth_2140_40.png",
+    "50": "birth_2140_50.png",
+    "60": "birth_2140_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T21:50:39Z",
+   "obs": "obs_2150.png",
+   "route": "route_2150.json",
+   "births": {
+    "10": "birth_2150_10.png",
+    "20": "birth_2150_20.png",
+    "30": "birth_2150_30.png",
+    "40": "birth_2150_40.png",
+    "50": "birth_2150_50.png",
+    "60": "birth_2150_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T22:00:37Z",
+   "obs": "obs_2200.png",
+   "route": "route_2200.json",
+   "births": {
+    "10": "birth_2200_10.png",
+    "20": "birth_2200_20.png",
+    "30": "birth_2200_30.png",
+    "40": "birth_2200_40.png",
+    "50": "birth_2200_50.png",
+    "60": "birth_2200_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T22:10:40Z",
+   "obs": "obs_2210.png",
+   "route": "route_2210.json",
+   "births": {
+    "10": "birth_2210_10.png",
+    "20": "birth_2210_20.png",
+    "30": "birth_2210_30.png",
+    "40": "birth_2210_40.png",
+    "50": "birth_2210_50.png",
+    "60": "birth_2210_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T22:20:42Z",
+   "obs": "obs_2220.png",
+   "route": "route_2220.json",
+   "births": {
+    "10": "birth_2220_10.png",
+    "20": "birth_2220_20.png",
+    "30": "birth_2220_30.png",
+    "40": "birth_2220_40.png",
+    "50": "birth_2220_50.png",
+    "60": "birth_2220_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T22:30:40Z",
+   "obs": "obs_2230.png",
+   "route": "route_2230.json",
+   "births": {
+    "10": "birth_2230_10.png",
+    "20": "birth_2230_20.png",
+    "30": "birth_2230_30.png",
+    "40": "birth_2230_40.png",
+    "50": "birth_2230_50.png",
+    "60": "birth_2230_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T22:40:41Z",
+   "obs": "obs_2240.png",
+   "route": "route_2240.json",
+   "births": {
+    "10": "birth_2240_10.png",
+    "20": "birth_2240_20.png",
+    "30": "birth_2240_30.png",
+    "40": "birth_2240_40.png",
+    "50": "birth_2240_50.png",
+    "60": "birth_2240_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T22:50:40Z",
+   "obs": "obs_2250.png",
+   "route": "route_2250.json",
+   "births": {
+    "10": "birth_2250_10.png",
+    "20": "birth_2250_20.png",
+    "30": "birth_2250_30.png",
+    "40": "birth_2250_40.png",
+    "50": "birth_2250_50.png",
+    "60": "birth_2250_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T23:00:44Z",
+   "obs": "obs_2300.png",
+   "route": "route_2300.json",
+   "births": {
+    "10": "birth_2300_10.png",
+    "20": "birth_2300_20.png",
+    "30": "birth_2300_30.png",
+    "40": "birth_2300_40.png",
+    "50": "birth_2300_50.png",
+    "60": "birth_2300_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T23:10:40Z",
+   "obs": "obs_2310.png",
+   "route": "route_2310.json",
+   "births": {
+    "10": "birth_2310_10.png",
+    "20": "birth_2310_20.png",
+    "30": "birth_2310_30.png",
+    "40": "birth_2310_40.png",
+    "50": "birth_2310_50.png",
+    "60": "birth_2310_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T23:20:38Z",
+   "obs": "obs_2320.png",
+   "route": "route_2320.json",
+   "births": {
+    "10": "birth_2320_10.png",
+    "20": "birth_2320_20.png",
+    "30": "birth_2320_30.png",
+    "40": "birth_2320_40.png",
+    "50": "birth_2320_50.png",
+    "60": "birth_2320_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T23:30:38Z",
+   "obs": "obs_2330.png",
+   "route": "route_2330.json",
+   "births": {
+    "10": "birth_2330_10.png",
+    "20": "birth_2330_20.png",
+    "30": "birth_2330_30.png",
+    "40": "birth_2330_40.png",
+    "50": "birth_2330_50.png",
+    "60": "birth_2330_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T23:40:41Z",
+   "obs": "obs_2340.png",
+   "route": "route_2340.json",
+   "births": {
+    "10": "birth_2340_10.png",
+    "20": "birth_2340_20.png",
+    "30": "birth_2340_30.png",
+    "40": "birth_2340_40.png",
+    "50": "birth_2340_50.png",
+    "60": "birth_2340_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-04T23:50:41Z",
+   "obs": "obs_2350.png",
+   "route": "route_2350.json",
+   "births": {
+    "10": "birth_2350_10.png",
+    "20": "birth_2350_20.png",
+    "30": "birth_2350_30.png",
+    "40": "birth_2350_40.png",
+    "50": "birth_2350_50.png",
+    "60": "birth_2350_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T00:00:40Z",
+   "obs": "obs_0000.png",
+   "route": "route_0000.json",
+   "births": {
+    "10": "birth_0000_10.png",
+    "20": "birth_0000_20.png",
+    "30": "birth_0000_30.png",
+    "40": "birth_0000_40.png",
+    "50": "birth_0000_50.png",
+    "60": "birth_0000_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T00:10:40Z",
+   "obs": "obs_0010.png",
+   "route": "route_0010.json",
+   "births": {
+    "10": "birth_0010_10.png",
+    "20": "birth_0010_20.png",
+    "30": "birth_0010_30.png",
+    "40": "birth_0010_40.png",
+    "50": "birth_0010_50.png",
+    "60": "birth_0010_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T00:20:39Z",
+   "obs": "obs_0020.png",
+   "route": "route_0020.json",
+   "births": {
+    "10": "birth_0020_10.png",
+    "20": "birth_0020_20.png",
+    "30": "birth_0020_30.png",
+    "40": "birth_0020_40.png",
+    "50": "birth_0020_50.png",
+    "60": "birth_0020_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T00:30:42Z",
+   "obs": "obs_0030.png",
+   "route": "route_0030.json",
+   "births": {
+    "10": "birth_0030_10.png",
+    "20": "birth_0030_20.png",
+    "30": "birth_0030_30.png",
+    "40": "birth_0030_40.png",
+    "50": "birth_0030_50.png",
+    "60": "birth_0030_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T00:40:40Z",
+   "obs": "obs_0040.png",
+   "route": "route_0040.json",
+   "births": {
+    "10": "birth_0040_10.png",
+    "20": "birth_0040_20.png",
+    "30": "birth_0040_30.png",
+    "40": "birth_0040_40.png",
+    "50": "birth_0040_50.png",
+    "60": "birth_0040_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T00:50:41Z",
+   "obs": "obs_0050.png",
+   "route": "route_0050.json",
+   "births": {
+    "10": "birth_0050_10.png",
+    "20": "birth_0050_20.png",
+    "30": "birth_0050_30.png",
+    "40": "birth_0050_40.png",
+    "50": "birth_0050_50.png",
+    "60": "birth_0050_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T01:00:38Z",
+   "obs": "obs_0100.png",
+   "route": "route_0100.json",
+   "births": {
+    "10": "birth_0100_10.png",
+    "20": "birth_0100_20.png",
+    "30": "birth_0100_30.png",
+    "40": "birth_0100_40.png",
+    "50": "birth_0100_50.png",
+    "60": "birth_0100_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T01:10:41Z",
+   "obs": "obs_0110.png",
+   "route": "route_0110.json",
+   "births": {
+    "10": "birth_0110_10.png",
+    "20": "birth_0110_20.png",
+    "30": "birth_0110_30.png",
+    "40": "birth_0110_40.png",
+    "50": "birth_0110_50.png",
+    "60": "birth_0110_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T01:20:39Z",
+   "obs": "obs_0120.png",
+   "route": "route_0120.json",
+   "births": {
+    "10": "birth_0120_10.png",
+    "20": "birth_0120_20.png",
+    "30": "birth_0120_30.png",
+    "40": "birth_0120_40.png",
+    "50": "birth_0120_50.png",
+    "60": "birth_0120_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T01:30:39Z",
+   "obs": "obs_0130.png",
+   "route": "route_0130.json",
+   "births": {
+    "10": "birth_0130_10.png",
+    "20": "birth_0130_20.png",
+    "30": "birth_0130_30.png",
+    "40": "birth_0130_40.png",
+    "50": "birth_0130_50.png",
+    "60": "birth_0130_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T01:40:40Z",
+   "obs": "obs_0140.png",
+   "route": "route_0140.json",
+   "births": {
+    "10": "birth_0140_10.png",
+    "20": "birth_0140_20.png",
+    "30": "birth_0140_30.png",
+    "40": "birth_0140_40.png",
+    "50": "birth_0140_50.png",
+    "60": "birth_0140_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T01:50:39Z",
+   "obs": "obs_0150.png",
+   "route": "route_0150.json",
+   "births": {
+    "10": "birth_0150_10.png",
+    "20": "birth_0150_20.png",
+    "30": "birth_0150_30.png",
+    "40": "birth_0150_40.png",
+    "50": "birth_0150_50.png",
+    "60": "birth_0150_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T02:00:41Z",
+   "obs": "obs_0200.png",
+   "route": "route_0200.json",
+   "births": {
+    "10": "birth_0200_10.png",
+    "20": "birth_0200_20.png",
+    "30": "birth_0200_30.png",
+    "40": "birth_0200_40.png",
+    "50": "birth_0200_50.png",
+    "60": "birth_0200_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T02:10:41Z",
+   "obs": "obs_0210.png",
+   "route": "route_0210.json",
+   "births": {
+    "10": "birth_0210_10.png",
+    "20": "birth_0210_20.png",
+    "30": "birth_0210_30.png",
+    "40": "birth_0210_40.png",
+    "50": "birth_0210_50.png",
+    "60": "birth_0210_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T02:20:39Z",
+   "obs": "obs_0220.png",
+   "route": "route_0220.json",
+   "births": {
+    "10": "birth_0220_10.png",
+    "20": "birth_0220_20.png",
+    "30": "birth_0220_30.png",
+    "40": "birth_0220_40.png",
+    "50": "birth_0220_50.png",
+    "60": "birth_0220_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T02:30:41Z",
+   "obs": "obs_0230.png",
+   "route": "route_0230.json",
+   "births": {
+    "10": "birth_0230_10.png",
+    "20": "birth_0230_20.png",
+    "30": "birth_0230_30.png",
+    "40": "birth_0230_40.png",
+    "50": "birth_0230_50.png",
+    "60": "birth_0230_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T02:40:38Z",
+   "obs": "obs_0240.png",
+   "route": "route_0240.json",
+   "births": {
+    "10": "birth_0240_10.png",
+    "20": "birth_0240_20.png",
+    "30": "birth_0240_30.png",
+    "40": "birth_0240_40.png",
+    "50": "birth_0240_50.png",
+    "60": "birth_0240_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T02:50:39Z",
+   "obs": "obs_0250.png",
+   "route": "route_0250.json",
+   "births": {
+    "10": "birth_0250_10.png",
+    "20": "birth_0250_20.png",
+    "30": "birth_0250_30.png",
+    "40": "birth_0250_40.png",
+    "50": "birth_0250_50.png",
+    "60": "birth_0250_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T03:00:40Z",
+   "obs": "obs_0300.png",
+   "route": "route_0300.json",
+   "births": {
+    "10": "birth_0300_10.png",
+    "20": "birth_0300_20.png",
+    "30": "birth_0300_30.png",
+    "40": "birth_0300_40.png",
+    "50": "birth_0300_50.png",
+    "60": "birth_0300_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T03:10:38Z",
+   "obs": "obs_0310.png",
+   "route": "route_0310.json",
+   "births": {
+    "10": "birth_0310_10.png",
+    "20": "birth_0310_20.png",
+    "30": "birth_0310_30.png",
+    "40": "birth_0310_40.png",
+    "50": "birth_0310_50.png",
+    "60": "birth_0310_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T03:20:39Z",
+   "obs": "obs_0320.png",
+   "route": "route_0320.json",
+   "births": {
+    "10": "birth_0320_10.png",
+    "20": "birth_0320_20.png",
+    "30": "birth_0320_30.png",
+    "40": "birth_0320_40.png",
+    "50": "birth_0320_50.png",
+    "60": "birth_0320_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T03:30:41Z",
+   "obs": "obs_0330.png",
+   "route": "route_0330.json",
+   "births": {
+    "10": "birth_0330_10.png",
+    "20": "birth_0330_20.png",
+    "30": "birth_0330_30.png",
+    "40": "birth_0330_40.png",
+    "50": "birth_0330_50.png",
+    "60": "birth_0330_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T03:40:39Z",
+   "obs": "obs_0340.png",
+   "route": "route_0340.json",
+   "births": {
+    "10": "birth_0340_10.png",
+    "20": "birth_0340_20.png",
+    "30": "birth_0340_30.png",
+    "40": "birth_0340_40.png",
+    "50": "birth_0340_50.png",
+    "60": "birth_0340_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T03:50:39Z",
+   "obs": "obs_0350.png",
+   "route": "route_0350.json",
+   "births": {
+    "10": "birth_0350_10.png",
+    "20": "birth_0350_20.png",
+    "30": "birth_0350_30.png",
+    "40": "birth_0350_40.png",
+    "50": "birth_0350_50.png",
+    "60": "birth_0350_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T04:00:40Z",
+   "obs": "obs_0400.png",
+   "route": "route_0400.json",
+   "births": {
+    "10": "birth_0400_10.png",
+    "20": "birth_0400_20.png",
+    "30": "birth_0400_30.png",
+    "40": "birth_0400_40.png",
+    "50": "birth_0400_50.png",
+    "60": "birth_0400_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T04:10:39Z",
+   "obs": "obs_0410.png",
+   "route": "route_0410.json",
+   "births": {
+    "10": "birth_0410_10.png",
+    "20": "birth_0410_20.png",
+    "30": "birth_0410_30.png",
+    "40": "birth_0410_40.png",
+    "50": "birth_0410_50.png",
+    "60": "birth_0410_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T04:20:39Z",
+   "obs": "obs_0420.png",
+   "route": "route_0420.json",
+   "births": {
+    "10": "birth_0420_10.png",
+    "20": "birth_0420_20.png",
+    "30": "birth_0420_30.png",
+    "40": "birth_0420_40.png",
+    "50": "birth_0420_50.png",
+    "60": "birth_0420_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T04:30:39Z",
+   "obs": "obs_0430.png",
+   "route": "route_0430.json",
+   "births": {
+    "10": "birth_0430_10.png",
+    "20": "birth_0430_20.png",
+    "30": "birth_0430_30.png",
+    "40": "birth_0430_40.png",
+    "50": "birth_0430_50.png",
+    "60": "birth_0430_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T04:40:38Z",
+   "obs": "obs_0440.png",
+   "route": "route_0440.json",
+   "births": {
+    "10": "birth_0440_10.png",
+    "20": "birth_0440_20.png",
+    "30": "birth_0440_30.png",
+    "40": "birth_0440_40.png",
+    "50": "birth_0440_50.png",
+    "60": "birth_0440_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T04:50:40Z",
+   "obs": "obs_0450.png",
+   "route": "route_0450.json",
+   "births": {
+    "10": "birth_0450_10.png",
+    "20": "birth_0450_20.png",
+    "30": "birth_0450_30.png",
+    "40": "birth_0450_40.png",
+    "50": "birth_0450_50.png",
+    "60": "birth_0450_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T05:00:38Z",
+   "obs": "obs_0500.png",
+   "route": "route_0500.json",
+   "births": {
+    "10": "birth_0500_10.png",
+    "20": "birth_0500_20.png",
+    "30": "birth_0500_30.png",
+    "40": "birth_0500_40.png",
+    "50": "birth_0500_50.png",
+    "60": "birth_0500_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T05:10:38Z",
+   "obs": "obs_0510.png",
+   "route": "route_0510.json",
+   "births": {
+    "10": "birth_0510_10.png",
+    "20": "birth_0510_20.png",
+    "30": "birth_0510_30.png",
+    "40": "birth_0510_40.png",
+    "50": "birth_0510_50.png",
+    "60": "birth_0510_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T05:20:42Z",
+   "obs": "obs_0520.png",
+   "route": "route_0520.json",
+   "births": {
+    "10": "birth_0520_10.png",
+    "20": "birth_0520_20.png",
+    "30": "birth_0520_30.png",
+    "40": "birth_0520_40.png",
+    "50": "birth_0520_50.png",
+    "60": "birth_0520_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T05:30:44Z",
+   "obs": "obs_0530.png",
+   "route": "route_0530.json",
+   "births": {
+    "10": "birth_0530_10.png",
+    "20": "birth_0530_20.png",
+    "30": "birth_0530_30.png",
+    "40": "birth_0530_40.png",
+    "50": "birth_0530_50.png",
+    "60": "birth_0530_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T05:40:39Z",
+   "obs": "obs_0540.png",
+   "route": "route_0540.json",
+   "births": {
+    "10": "birth_0540_10.png",
+    "20": "birth_0540_20.png",
+    "30": "birth_0540_30.png",
+    "40": "birth_0540_40.png",
+    "50": "birth_0540_50.png",
+    "60": "birth_0540_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T05:50:39Z",
+   "obs": "obs_0550.png",
+   "route": "route_0550.json",
+   "births": {
+    "10": "birth_0550_10.png",
+    "20": "birth_0550_20.png",
+    "30": "birth_0550_30.png",
+    "40": "birth_0550_40.png",
+    "50": "birth_0550_50.png",
+    "60": "birth_0550_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T06:00:42Z",
+   "obs": "obs_0600.png",
+   "route": "route_0600.json",
+   "births": {
+    "10": "birth_0600_10.png",
+    "20": "birth_0600_20.png",
+    "30": "birth_0600_30.png",
+    "40": "birth_0600_40.png",
+    "50": "birth_0600_50.png",
+    "60": "birth_0600_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T06:10:38Z",
+   "obs": "obs_0610.png",
+   "route": "route_0610.json",
+   "births": {
+    "10": "birth_0610_10.png",
+    "20": "birth_0610_20.png",
+    "30": "birth_0610_30.png",
+    "40": "birth_0610_40.png",
+    "50": "birth_0610_50.png",
+    "60": "birth_0610_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T06:20:42Z",
+   "obs": "obs_0620.png",
+   "route": "route_0620.json",
+   "births": {
+    "10": "birth_0620_10.png",
+    "20": "birth_0620_20.png",
+    "30": "birth_0620_30.png",
+    "40": "birth_0620_40.png",
+    "50": "birth_0620_50.png",
+    "60": "birth_0620_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T06:30:37Z",
+   "obs": "obs_0630.png",
+   "route": "route_0630.json",
+   "births": {
+    "10": "birth_0630_10.png",
+    "20": "birth_0630_20.png",
+    "30": "birth_0630_30.png",
+    "40": "birth_0630_40.png",
+    "50": "birth_0630_50.png",
+    "60": "birth_0630_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T06:40:42Z",
+   "obs": "obs_0640.png",
+   "route": "route_0640.json",
+   "births": {
+    "10": "birth_0640_10.png",
+    "20": "birth_0640_20.png",
+    "30": "birth_0640_30.png",
+    "40": "birth_0640_40.png",
+    "50": "birth_0640_50.png",
+    "60": "birth_0640_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T06:50:42Z",
+   "obs": "obs_0650.png",
+   "route": "route_0650.json",
+   "births": {
+    "10": "birth_0650_10.png",
+    "20": "birth_0650_20.png",
+    "30": "birth_0650_30.png",
+    "40": "birth_0650_40.png",
+    "50": "birth_0650_50.png",
+    "60": "birth_0650_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T07:00:39Z",
+   "obs": "obs_0700.png",
+   "route": "route_0700.json",
+   "births": {
+    "10": "birth_0700_10.png",
+    "20": "birth_0700_20.png",
+    "30": "birth_0700_30.png",
+    "40": "birth_0700_40.png",
+    "50": "birth_0700_50.png",
+    "60": "birth_0700_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T07:10:40Z",
+   "obs": "obs_0710.png",
+   "route": "route_0710.json",
+   "births": {
+    "10": "birth_0710_10.png",
+    "20": "birth_0710_20.png",
+    "30": "birth_0710_30.png",
+    "40": "birth_0710_40.png",
+    "50": "birth_0710_50.png",
+    "60": "birth_0710_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T07:20:41Z",
+   "obs": "obs_0720.png",
+   "route": "route_0720.json",
+   "births": {
+    "10": "birth_0720_10.png",
+    "20": "birth_0720_20.png",
+    "30": "birth_0720_30.png",
+    "40": "birth_0720_40.png",
+    "50": "birth_0720_50.png",
+    "60": "birth_0720_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T07:30:39Z",
+   "obs": "obs_0730.png",
+   "route": "route_0730.json",
+   "births": {
+    "10": "birth_0730_10.png",
+    "20": "birth_0730_20.png",
+    "30": "birth_0730_30.png",
+    "40": "birth_0730_40.png",
+    "50": "birth_0730_50.png",
+    "60": "birth_0730_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T07:40:42Z",
+   "obs": "obs_0740.png",
+   "route": "route_0740.json",
+   "births": {
+    "10": "birth_0740_10.png",
+    "20": "birth_0740_20.png",
+    "30": "birth_0740_30.png",
+    "40": "birth_0740_40.png",
+    "50": "birth_0740_50.png",
+    "60": "birth_0740_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T07:50:38Z",
+   "obs": "obs_0750.png",
+   "route": "route_0750.json",
+   "births": {
+    "10": "birth_0750_10.png",
+    "20": "birth_0750_20.png",
+    "30": "birth_0750_30.png",
+    "40": "birth_0750_40.png",
+    "50": "birth_0750_50.png",
+    "60": "birth_0750_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T08:00:40Z",
+   "obs": "obs_0800.png",
+   "route": "route_0800.json",
+   "births": {
+    "10": "birth_0800_10.png",
+    "20": "birth_0800_20.png",
+    "30": "birth_0800_30.png",
+    "40": "birth_0800_40.png",
+    "50": "birth_0800_50.png",
+    "60": "birth_0800_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T08:10:40Z",
+   "obs": "obs_0810.png",
+   "route": "route_0810.json",
+   "births": {
+    "10": "birth_0810_10.png",
+    "20": "birth_0810_20.png",
+    "30": "birth_0810_30.png",
+    "40": "birth_0810_40.png",
+    "50": "birth_0810_50.png",
+    "60": "birth_0810_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T08:20:41Z",
+   "obs": "obs_0820.png",
+   "route": "route_0820.json",
+   "births": {
+    "10": "birth_0820_10.png",
+    "20": "birth_0820_20.png",
+    "30": "birth_0820_30.png",
+    "40": "birth_0820_40.png",
+    "50": "birth_0820_50.png",
+    "60": "birth_0820_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T08:30:40Z",
+   "obs": "obs_0830.png",
+   "route": "route_0830.json",
+   "births": {
+    "10": "birth_0830_10.png",
+    "20": "birth_0830_20.png",
+    "30": "birth_0830_30.png",
+    "40": "birth_0830_40.png",
+    "50": "birth_0830_50.png",
+    "60": "birth_0830_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T08:40:40Z",
+   "obs": "obs_0840.png",
+   "route": "route_0840.json",
+   "births": {
+    "10": "birth_0840_10.png",
+    "20": "birth_0840_20.png",
+    "30": "birth_0840_30.png",
+    "40": "birth_0840_40.png",
+    "50": "birth_0840_50.png",
+    "60": "birth_0840_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T08:50:41Z",
+   "obs": "obs_0850.png",
+   "route": "route_0850.json",
+   "births": {
+    "10": "birth_0850_10.png",
+    "20": "birth_0850_20.png",
+    "30": "birth_0850_30.png",
+    "40": "birth_0850_40.png",
+    "50": "birth_0850_50.png",
+    "60": "birth_0850_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T09:00:38Z",
+   "obs": "obs_0900.png",
+   "route": "route_0900.json",
+   "births": {
+    "10": "birth_0900_10.png",
+    "20": "birth_0900_20.png",
+    "30": "birth_0900_30.png",
+    "40": "birth_0900_40.png",
+    "50": "birth_0900_50.png",
+    "60": "birth_0900_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T09:10:39Z",
+   "obs": "obs_0910.png",
+   "route": "route_0910.json",
+   "births": {
+    "10": "birth_0910_10.png",
+    "20": "birth_0910_20.png",
+    "30": "birth_0910_30.png",
+    "40": "birth_0910_40.png",
+    "50": "birth_0910_50.png",
+    "60": "birth_0910_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T09:20:42Z",
+   "obs": "obs_0920.png",
+   "route": "route_0920.json",
+   "births": {
+    "10": "birth_0920_10.png",
+    "20": "birth_0920_20.png",
+    "30": "birth_0920_30.png",
+    "40": "birth_0920_40.png",
+    "50": "birth_0920_50.png",
+    "60": "birth_0920_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T09:30:42Z",
+   "obs": "obs_0930.png",
+   "route": "route_0930.json",
+   "births": {
+    "10": "birth_0930_10.png",
+    "20": "birth_0930_20.png",
+    "30": "birth_0930_30.png",
+    "40": "birth_0930_40.png",
+    "50": "birth_0930_50.png",
+    "60": "birth_0930_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T09:40:38Z",
+   "obs": "obs_0940.png",
+   "route": "route_0940.json",
+   "births": {
+    "10": "birth_0940_10.png",
+    "20": "birth_0940_20.png",
+    "30": "birth_0940_30.png",
+    "40": "birth_0940_40.png",
+    "50": "birth_0940_50.png",
+    "60": "birth_0940_60.png"
+   }
+  },
+  {
+   "time_utc": "2026-06-05T09:50:41Z",
+   "obs": "obs_0950.png",
+   "route": "route_0950.json",
+   "births": {
+    "10": "birth_0950_10.png",
+    "20": "birth_0950_20.png",
+    "30": "birth_0950_30.png",
+    "40": "birth_0950_40.png",
+    "50": "birth_0950_50.png",
+    "60": "birth_0950_60.png"
+   }
+  }
+ ],
+ "briefings": [
+  {
+   "time_utc": "2026-06-04T16:00:38Z",
+   "file": "briefing_1600.json"
+  },
+  {
+   "time_utc": "2026-06-04T16:30:40Z",
+   "file": "briefing_1630.json"
+  },
+  {
+   "time_utc": "2026-06-04T17:00:37Z",
+   "file": "briefing_1700.json"
+  },
+  {
+   "time_utc": "2026-06-04T17:30:40Z",
+   "file": "briefing_1730.json"
+  },
+  {
+   "time_utc": "2026-06-04T18:00:40Z",
+   "file": "briefing_1800.json"
+  },
+  {
+   "time_utc": "2026-06-04T18:30:39Z",
+   "file": "briefing_1830.json"
+  },
+  {
+   "time_utc": "2026-06-04T19:00:41Z",
+   "file": "briefing_1900.json"
+  },
+  {
+   "time_utc": "2026-06-04T19:30:40Z",
+   "file": "briefing_1930.json"
+  },
+  {
+   "time_utc": "2026-06-04T20:00:40Z",
+   "file": "briefing_2000.json"
+  },
+  {
+   "time_utc": "2026-06-04T20:30:40Z",
+   "file": "briefing_2030.json"
+  },
+  {
+   "time_utc": "2026-06-04T21:00:42Z",
+   "file": "briefing_2100.json"
+  },
+  {
+   "time_utc": "2026-06-04T21:30:40Z",
+   "file": "briefing_2130.json"
+  },
+  {
+   "time_utc": "2026-06-04T22:00:37Z",
+   "file": "briefing_2200.json"
+  },
+  {
+   "time_utc": "2026-06-04T22:30:40Z",
+   "file": "briefing_2230.json"
+  },
+  {
+   "time_utc": "2026-06-04T23:00:44Z",
+   "file": "briefing_2300.json"
+  },
+  {
+   "time_utc": "2026-06-04T23:30:38Z",
+   "file": "briefing_2330.json"
+  }
+ ]
+}

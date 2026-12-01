@@ -1,0 +1,12 @@
+{
+ "method": "persistence",
+ "issue_time_utc": "2026-08-06T10:00:44Z",
+ "level": "observed",
+ "storms_near_route": false,
+ "label": "baseline: persistence, not a forecast",
+ "note": "Persistence holds the 10:00 UTC storm mask fixed: it shows where storms are now, not where they will be. It cannot see new storms form, so 'no' does not mean the route will stay clear.",
+ "storm_threshold_dbz": 35,
+ "buffer_km": 20,
+ "route_km": 61.4,
+ "flight_min": 15.3
+}

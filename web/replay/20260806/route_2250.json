@@ -1,0 +1,74 @@
+{
+ "method": "advection+births",
+ "issue_time_utc": "2026-08-06T22:50:40Z",
+ "risk": 1.0,
+ "level": "red",
+ "reason": "100% of ensemble members meet a storm.",
+ "thresholds": {
+  "green_below": 0.1,
+  "red_above": 0.3
+ },
+ "departures": [
+  {
+   "offset_min": 0,
+   "depart_utc": "2026-08-06T22:50:40Z",
+   "risk": 1.0,
+   "level": "red"
+  },
+  {
+   "offset_min": 10,
+   "depart_utc": "2026-08-06T23:00:40Z",
+   "risk": 1.0,
+   "level": "red"
+  },
+  {
+   "offset_min": 20,
+   "depart_utc": "2026-08-06T23:10:40Z",
+   "risk": 1.0,
+   "level": "red"
+  },
+  {
+   "offset_min": 30,
+   "depart_utc": "2026-08-06T23:20:40Z",
+   "risk": 1.0,
+   "level": "red"
+  },
+  {
+   "offset_min": 40,
+   "depart_utc": "2026-08-06T23:30:40Z",
+   "risk": 1.0,
+   "level": "red"
+  }
+ ],
+ "label": "Advection plus learned births, 200 members: existing storms move with the radar motion and never decay, a new storm fills its whole 0.08 deg block (about 8 km) from its lead time on without moving or decaying, and each lead time is drawn independently.",
+ "note": "Risk is the share of the 200 members in which the flight comes within 20 km of a storm cell (35 dBZ or more) while the aircraft is there. Storms are added and none is taken away, so it leans high for the later departures.",
+ "members": 200,
+ "storm_threshold_dbz": 35,
+ "buffer_km": 20,
+ "route_km": 61.4,
+ "flight_min": 15.3,
+ "storm_cells_near_route": 333,
+ "births_near_route": [
+  {
+   "block_row": 34,
+   "block_col": 78,
+   "p": 0.005667,
+   "lead_min": 30,
+   "km_to_route": 15.5
+  },
+  {
+   "block_row": 36,
+   "block_col": 71,
+   "p": 0.004205,
+   "lead_min": 40,
+   "km_to_route": 0.0
+  },
+  {
+   "block_row": 36,
+   "block_col": 70,
+   "p": 0.003696,
+   "lead_min": 40,
+   "km_to_route": 2.0
+  }
+ ]
+}

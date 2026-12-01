@@ -227,3 +227,7 @@ __marimo__/
 # The pattern is web/replay/* and not web/replay/: git cannot re-include a file whose parent
 # directory is excluded.
 web/replay/*
+!web/replay/days.json
+!web/replay/20260806/
+!web/replay/20260725/
+!web/replay/20260604/

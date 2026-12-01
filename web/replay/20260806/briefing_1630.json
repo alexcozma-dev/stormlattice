@@ -1,0 +1,15 @@
+{
+ "time_utc": "2026-08-06T16:30:40Z",
+ "text": "Route risk for leaving at 16:30 UTC is 100% (red), representing the share of 200 ensemble members in which the flight comes within 20 km of a storm, with the lowest-risk departure in the next 40 min also being 16:30 UTC at 100% (red) [ROUTE-1630]. As of radar frame 16:30:40 UTC, 116 storm cells (defined as 35 dBZ or more) lie within 20 km of the route [MRMS-1630]. The highest chances that a new storm forms in a block within 20 km of the route are 0.96% at +60 min, 7.7 km from the route; 0.96% at +60 min, 15.5 km from the route; and 0.89% at +60 min, 19.4 km from the route [BIRTH-1630]. Across 31 held-out days, the top 1% of blocks flagged by the birth model held 16.7% of new storms at 30-60 min (climatology: 3.1%), and its Brier skill score against climatology was 0.002 (95% interval 0.002 to 0.003) [MODEL-TEST].",
+ "source": "llm",
+ "provider": "openrouter",
+ "model": "google/gemini-3.8-flash",
+ "generated_utc": "2026-12-01T08:47:37Z",
+ "reason": null,
+ "facts": {
+  "ROUTE-1630": "Route risk for leaving at 16:30 UTC is 100% (red): the share of 200 ensemble members in which the flight comes within 20 km of a storm. The lowest-risk departure in the next 40 min is 16:30 UTC at 100% (red).",
+  "MRMS-1630": "Radar frame 16:30:40 UTC. 116 storm cells lie within 20 km of the route (a storm cell is 35 dBZ or more).",
+  "BIRTH-1630": "Highest chances that a new storm forms in a block within 20 km of the route: 0.96% at +60 min, 7.7 km from the route; 0.96% at +60 min, 15.5 km from the route; 0.89% at +60 min, 19.4 km from the route.",
+  "MODEL-TEST": "On 31 held-out days the top 1% of blocks flagged by the birth model held 16.7% of new storms at 30-60 min (climatology: 3.1%). Its Brier skill score against climatology was 0.002 (95% interval 0.002 to 0.003)."
+ }
+}
