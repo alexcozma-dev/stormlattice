@@ -1,8 +1,9 @@
-"""Build the birth label tables: one file per storm day of the train or validation split.
+"""Build the birth label tables: one file per storm day of the train, validation or test split.
 
     python scripts/build_labels.py --split train
     python scripts/build_labels.py --split validation --days 20250601 20250603 --workers 1
     python scripts/build_labels.py --split train --overwrite       # after the label rules changed
+    python scripts/build_labels.py --split test --final --reason "final evaluation"
 
 Reads data/frames/<YYYYMMDD>.npz (archive.load_day), labels every issue time and lead with
 labels.label_day, with advection.advected_storm_masks as its advection, and writes:
@@ -38,7 +39,9 @@ Days run in parallel, one process per day. --workers 1 runs in this process and 
 error with its traceback, which is easier to debug. With more workers a failed day is reported
 and the others go on.
 
-Test days are refused: they are opened only at the final evaluation.
+Test days are refused unless --final is given: they are opened only at the final evaluation.
+--final needs --reason, and every such run adds a record to data/test_opened.json
+(jobs.log_test_opening): when, which commit, which command and why.
 """
 
 from __future__ import annotations
@@ -46,6 +49,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sys
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from datetime import datetime, timezone
@@ -58,7 +62,7 @@ import yaml
 
 from stormlattice import advection, archive, grid, labels
 from stormlattice.config import data_dir, settings
-from stormlattice.jobs import git_commit, write_json
+from stormlattice.jobs import git_commit, log_test_opening, write_json
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DAYS_FILE = REPO_ROOT / "config" / "days.yaml"
@@ -180,16 +184,23 @@ def run_days(todo, rules, workers):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Build birth label tables for train or validation days")
+    parser = argparse.ArgumentParser(description="Build birth label tables for the days of one split")
     parser.add_argument("--split", required=True, choices=("train", "validation", "test"),
-                        help="which list of config/days.yaml (test is refused)")
+                        help="which list of config/days.yaml (test only with --final)")
     parser.add_argument("--days", nargs="+", metavar="YYYYMMDD", help="only these days of the split")
     parser.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 1) - 2),
                         help="processes, one day each (default: cores - 2); 1 runs in this process")
     parser.add_argument("--overwrite", action="store_true", help="rebuild days whose label file exists")
+    parser.add_argument("--final", action="store_true",
+                        help="open the test days: only with --split test, and only for the final evaluation")
+    parser.add_argument("--reason", help="why the test days are opened (required with --final)")
     args = parser.parse_args(argv)
-    if args.split == "test":
+    if args.split == "test" and not args.final:
         raise SystemExit("--split test refused: test days are opened only at the final evaluation")
+    if args.final and args.split != "test":
+        raise SystemExit("--final is only for --split test")
+    if args.final and not args.reason:
+        raise SystemExit("--final needs --reason: why the test days are opened")
 
     days = yaml.safe_load(DAYS_FILE.read_text())[args.split]
     if args.days:
@@ -217,6 +228,11 @@ def main(argv=None):
             # Rebuilding some days would leave one split labelled under two sets of rules.
             raise SystemExit("The rules changed, so every day of the split must be rebuilt: "
                              "run --overwrite without --days.")
+
+    if args.final:
+        # Recorded once nothing can refuse the run any more, and before a test day is read.
+        log_test_opening(data_dir() / "test_opened.json", "scripts/build_labels.py",
+                         sys.argv[1:] if argv is None else argv, args.reason, commit)
 
     todo, missing, n_on_disk = [], [], 0
     for day in days:

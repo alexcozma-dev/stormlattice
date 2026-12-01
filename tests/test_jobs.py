@@ -35,3 +35,15 @@ def test_write_json_replaces_the_file_and_leaves_no_part(tmp_path):
     jobs.write_json(path, {"days": {"20220601": {"rows": 3}}})
     assert json.loads(path.read_text()) == {"days": {"20220601": {"rows": 3}}}
     assert list(tmp_path.iterdir()) == [path]
+
+
+def test_log_test_opening_adds_a_record_and_keeps_the_earlier_ones(tmp_path):
+    path = tmp_path / "test_opened.json"
+    jobs.log_test_opening(path, "scripts/build_labels.py", ["--split", "test", "--final"], "labels", "abc123")
+    jobs.log_test_opening(path, "scripts/evaluate.py", ["--reason", "final"], "final", "abc123-dirty")
+    first, second = json.loads(path.read_text())
+    assert set(first) == {"utc", "git_commit", "script", "argv", "reason"}
+    assert first["script"] == "scripts/build_labels.py" and first["argv"] == ["--split", "test", "--final"]
+    assert first["reason"] == "labels" and first["git_commit"] == "abc123" and first["utc"].endswith("Z")
+    assert second["script"] == "scripts/evaluate.py" and second["git_commit"] == "abc123-dirty"
+    assert list(tmp_path.iterdir()) == [path]

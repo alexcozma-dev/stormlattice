@@ -1,8 +1,10 @@
-"""Build the feature tables for the birth model: one file per storm day of the train or validation split.
+"""Build the feature tables for the birth model: one file per storm day of the train, validation or
+test split.
 
     python scripts/build_tables.py --split train
     python scripts/build_tables.py --split validation --days 20250601 20250603 --workers 1
     python scripts/build_tables.py --split train --overwrite       # after the rules or the labels changed
+    python scripts/build_tables.py --split test --final --reason "final evaluation"
 
 One row is one block at one issue time and one lead whose birth label is known (0 or 1). For each
 storm day listed in data/labels/<split>/manifest.json the script reads
@@ -35,8 +37,8 @@ and writes
 Thinning
     Births are rare. A train table keeps every birth, and each no-birth row with probability
     tables.train_negative_fraction; a kept no-birth row gets the weight 1 / fraction and a birth
-    the weight 1, so weighted counts estimate the complete table. Validation tables keep every
-    row, all with weight 1: the model is calibrated on complete days.
+    the weight 1, so weighted counts estimate the complete table. Validation and test tables keep
+    every row, all with weight 1: the model is calibrated and scored on complete days.
     The draw is seeded with the day (20220601 for storm day "20220601"), so a rebuild keeps the same rows.
 
 Days come from the labels manifest, not from the files in the labels folder. A day of the split
@@ -55,7 +57,9 @@ whole split.
 Days run in parallel, one process per day. --workers 1 runs in this process and stops at the first
 error with its traceback. With more workers a failed day is reported and the others go on.
 
-Test days are refused: they are opened only at the final evaluation.
+Test days are refused unless --final is given: they are opened only at the final evaluation.
+--final needs --reason, and every such run adds a record to data/test_opened.json
+(jobs.log_test_opening): when, which commit, which command and why.
 """
 
 from __future__ import annotations
@@ -63,6 +67,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sys
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from datetime import datetime, timezone
@@ -73,7 +78,7 @@ import yaml
 
 from stormlattice import archive, features, geography, grid
 from stormlattice.config import data_dir, settings
-from stormlattice.jobs import git_commit, write_json
+from stormlattice.jobs import git_commit, log_test_opening, write_json
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DAYS_FILE = REPO_ROOT / "config" / "days.yaml"
@@ -179,16 +184,23 @@ def labels_commit(labels_manifest, day):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Build feature tables for train or validation days")
+    parser = argparse.ArgumentParser(description="Build feature tables for the days of one split")
     parser.add_argument("--split", required=True, choices=("train", "validation", "test"),
-                        help="which list of config/days.yaml (test is refused)")
+                        help="which list of config/days.yaml (test only with --final)")
     parser.add_argument("--days", nargs="+", metavar="YYYYMMDD", help="only these days of the split")
     parser.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 1) - 2),
                         help="processes, one day each (default: cores - 2); 1 runs in this process")
     parser.add_argument("--overwrite", action="store_true", help="rebuild days whose table file exists")
+    parser.add_argument("--final", action="store_true",
+                        help="open the test days: only with --split test, and only for the final evaluation")
+    parser.add_argument("--reason", help="why the test days are opened (required with --final)")
     args = parser.parse_args(argv)
-    if args.split == "test":
+    if args.split == "test" and not args.final:
         raise SystemExit("--split test refused: test days are opened only at the final evaluation")
+    if args.final and args.split != "test":
+        raise SystemExit("--final is only for --split test")
+    if args.final and not args.reason:
+        raise SystemExit("--final needs --reason: why the test days are opened")
 
     days = yaml.safe_load(DAYS_FILE.read_text())[args.split]
     if args.days:
@@ -216,7 +228,7 @@ def main(argv=None):
                          "labels would use different storm thresholds; rebuild the labels.")
 
     cfg = feature_settings(cfg_all)
-    # Thinning is for training only: validation days stay complete, for calibration.
+    # Thinning is for training only: validation and test days stay complete, for calibration and scoring.
     negative_fraction = cfg_all["tables"]["train_negative_fraction"] if args.split == "train" else 1.0
     rules = {
         "feature_names": features.FEATURE_NAMES,
@@ -244,6 +256,11 @@ def main(argv=None):
             # Rebuilding some days would leave one split built under two sets of rules.
             raise SystemExit("The rules changed, so every day of the split must be rebuilt: "
                              "run --overwrite without --days.")
+
+    if args.final:
+        # Recorded once nothing can refuse the run any more, and before a test day is read.
+        log_test_opening(data_dir() / "test_opened.json", "scripts/build_tables.py",
+                         sys.argv[1:] if argv is None else argv, args.reason, commit)
 
     todo, no_labels, no_frames, n_on_disk = [], [], [], 0
     for day in days:

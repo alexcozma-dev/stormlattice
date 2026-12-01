@@ -68,7 +68,9 @@ plain mv and rm so nothing is staged.
       api/app.py         FastAPI app
     scripts/             command-line jobs: read settings, loop over days, do file
                          I/O, print. Nothing imports from scripts/.
-      evaluate.py        exists
+      evaluate.py        birth model on the test days -> artifacts/birth/test_report.json,
+                         docs/results.md
+      select_replay_days.py  replay days from observed radar -> config/days.yaml replay:
       fetch_archive.py   storm days of config/days.yaml -> data/frames/
       check_buffer.py    early test 3: how often the corridor is blocked, per buffer
       build_geography.py static geography features -> artifacts/geography.npz
@@ -81,7 +83,8 @@ plain mv and rm so nothing is staged.
     config/              settings.yaml; days.yaml (planned: train/validation/test/replay)
     data/                local cache, never committed: grib/, frames/, live/, and
                          labels/<split>/ and tables/<split>/ (one <YYYYMMDD>.npz per storm
-                         day + manifest.json each)
+                         day + manifest.json each); test_opened.json, one record per run
+                         that opened the test days
     artifacts/           planned: small tracked outputs (model JSON, calibration,
                          survival table)
     web/                 the page; web/replay/<YYYYMMDD>/ (planned) for replay days

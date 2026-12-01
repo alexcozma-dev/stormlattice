@@ -23,6 +23,32 @@ def test_brier_skill_by_hand():
     assert metrics.brier_skill(1 - y, reference, y) < 0             # worse than the reference
 
 
+def test_bootstrap_bss_on_three_days_by_hand():
+    # Each day's own BSS against a reference error of 4: 1 - 1/4 = 0.75, 1 - 2/4 = 0.5, 1 - 6/4 = -0.5.
+    # A resample of 3 days is the same day three times in 1 of 27 draws (3.7%), which is more than
+    # the 2.5% cut off at each end. No mix of days scores below the worst day alone or above the
+    # best day alone, so the interval runs from -0.5 to 0.75.
+    low, high = metrics.bootstrap_bss([1, 2, 6], [4, 4, 4], n_resamples=1000, seed=0)
+    assert low == pytest.approx(-0.5) and high == pytest.approx(0.75)
+    assert metrics.bootstrap_bss([1, 2, 6], [4, 4, 4], 1000, 0) == (low, high)      # the seed fixes it
+    # half the reference's error on every day: every resample scores 0.5
+    assert metrics.bootstrap_bss([1, 2, 3], [2, 4, 6], 1000, 0) == pytest.approx((0.5, 0.5))
+    # a reference with no error at all has no skill score
+    assert np.isnan(metrics.bootstrap_bss([1, 2], [0, 0], 1000, 0)).all()
+
+
+def test_bootstrap_bss_is_the_ratio_of_sums_not_the_mean_of_day_scores():
+    # 99 quiet days with almost no error, each twice as bad as the reference (BSS -1), and one
+    # stormy day that holds nearly all the error and is ten times better (BSS 0.9).
+    # A resample of 100 days holds the stormy day with probability 1 - 0.99^100 = 63% and then
+    # scores about 0.9; without it, -1. So the interval is -1 to about 0.9.
+    # The mean of the days' own scores would be near -0.98 in every resample.
+    model = np.array([2e-6] * 99 + [10.0])
+    reference = np.array([1e-6] * 99 + [100.0])
+    low, high = metrics.bootstrap_bss(model, reference, n_resamples=1000, seed=0)
+    assert low == pytest.approx(-1.0) and high == pytest.approx(0.9, abs=1e-4)
+
+
 def test_csi():
     assert metrics.csi(hits=3, misses=1, false_alarms=1) == 0.6
     assert np.isnan(metrics.csi(0, 0, 0))

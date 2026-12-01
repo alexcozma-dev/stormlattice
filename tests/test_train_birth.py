@@ -4,54 +4,20 @@ import json
 import numpy as np
 import pytest
 import xgboost
+from conftest import MODEL_PARAMS, write_tables
 
 from scripts import train_birth
 from stormlattice.birth_model import Calibrator, Climatology, predict_birth
 from stormlattice.features import FEATURE_NAMES
 
 TRAIN_DAYS, VALIDATION_DAYS = ["20220601", "20220603", "20220605"], ["20250601", "20250603"]
-LEADS_MIN = [10, 20, 30, 40, 50, 60]
-# Small and fast, with every 3rd train day (the last of the three) for early stopping.
-PARAMS = {"max_depth": 3, "learning_rate": 0.2, "n_estimators": 100, "early_stopping_rounds": 10,
-          "min_child_weight": 1, "subsample": 0.8, "colsample_bytree": 0.8, "device": "cpu",
-          "early_stop_every_nth_day": 3, "calibration_bins": 20, "climatology_prior_rows": 100}
-
-
-def write_tables(data, split, days, negative_fraction, features_cfg=None):
-    """Hand-made tables and their manifest for one split, in the format of scripts/build_tables.py.
-
-    Births depend on one feature only, max_dbz: the higher, the likelier (about 12% of all rows).
-    With negative_fraction < 1 the no-birth rows are thinned and weighted like real train tables.
-    """
-    folder = data / "tables" / split
-    folder.mkdir(parents=True)
-    rows = {}
-    for day in days:
-        rng = np.random.default_rng(int(day))
-        n = 6000
-        x = rng.normal(size=(n, len(FEATURE_NAMES))).astype(np.float32)
-        max_dbz = x[:, FEATURE_NAMES.index("max_dbz")]
-        y = (rng.random(n) < 1 / (1 + np.exp(-(3 * max_dbz - 4)))).astype(np.int8)
-        keep = (y == 1) | (rng.random(n) < negative_fraction)
-        table = {"X": x, "y": y, "w": np.where(y == 1, 1.0, 1.0 / negative_fraction).astype(np.float32),
-                 "t0_slot": rng.integers(2, 130, n).astype(np.int16),
-                 "lead_min": rng.choice(LEADS_MIN, n).astype(np.int16),
-                 "block_row": rng.integers(0, 15, n).astype(np.int16),
-                 "block_col": rng.integers(0, 20, n).astype(np.int16)}
-        np.savez_compressed(folder / f"{day}.npz", **{name: a[keep] for name, a in table.items()})
-        rows[day] = {"rows": int(keep.sum())}
-    rules = {"feature_names": FEATURE_NAMES, "features": features_cfg or {"neighbourhood_km": 20},
-             "negative_fraction": negative_fraction,
-             "labels_rules": {"leads": [1, 2, 3, 4, 5, 6], "cadence_min": 10, "region_shape": [15, 20]}}
-    (folder / "manifest.json").write_text(json.dumps(
-        {"rules": rules, "git_commit": f"commit-of-the-{split}-tables", "days": rows}))
 
 
 @pytest.fixture
 def data(tmp_path, monkeypatch):
     """tmp_path as the data directory, small model settings, and artifacts written under tmp_path."""
     monkeypatch.setenv("STORM_DATA_DIR", str(tmp_path))
-    monkeypatch.setattr(train_birth, "model_settings", lambda settings: dict(PARAMS))
+    monkeypatch.setattr(train_birth, "model_settings", lambda settings: dict(MODEL_PARAMS))
     monkeypatch.setattr(train_birth, "ARTIFACTS_DIR", tmp_path / "artifacts" / "birth")
     return tmp_path
 
@@ -65,7 +31,7 @@ def test_train_birth_writes_the_artifacts_and_the_report(data, capsys):
                                                          "report.json"]
     report = json.loads((out_dir / "report.json").read_text())
 
-    assert report["settings"]["birth_model"] == PARAMS and report["feature_names"] == FEATURE_NAMES
+    assert report["settings"]["birth_model"] == MODEL_PARAMS and report["feature_names"] == FEATURE_NAMES
     assert report["days"] == {"fit": 2, "early_stopping": 1, "validation": 2}
     assert report["rows"]["validation"] == 12000
     assert report["rows"]["fit"] > report["rows"]["early_stopping"] > 0

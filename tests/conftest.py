@@ -1,10 +1,14 @@
-"""Helpers shared by more than one test file: a fake S3, fake MRMS keys, a synthetic storm and storm day."""
+"""Helpers shared by more than one test file: a fake S3, fake MRMS keys, a synthetic storm and storm day,
+hand-made feature tables and small birth-model settings."""
 
 from __future__ import annotations
 
+import json
 from datetime import datetime, timezone
 
 import numpy as np
+
+from stormlattice.features import FEATURE_NAMES
 
 FOLDER = "noaa-mrms-pds/CONUS/MergedReflectivityQCComposite_00.50"
 
@@ -52,3 +56,42 @@ def write_day(path):
     path.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(path, dbz=dbz, times_unix=START_UNIX + 600 * np.arange(20) + 38)
     return dbz
+
+
+# Hand-made feature tables for the scripts that read them (train_birth, evaluate), and birth-model
+# settings that train in a second.
+TABLE_LEADS_MIN = [10, 20, 30, 40, 50, 60]
+# Small and fast, with every 3rd train day (the last of the three) for early stopping.
+MODEL_PARAMS = {"max_depth": 3, "learning_rate": 0.2, "n_estimators": 100, "early_stopping_rounds": 10,
+                "min_child_weight": 1, "subsample": 0.8, "colsample_bytree": 0.8, "device": "cpu",
+                "early_stop_every_nth_day": 3, "calibration_bins": 20, "climatology_prior_rows": 100}
+
+
+def write_tables(data, split, days, negative_fraction, features_cfg=None):
+    """Hand-made tables and their manifest for one split, in the format of scripts/build_tables.py.
+
+    Births depend on one feature only, max_dbz: the higher, the likelier (about 12% of all rows).
+    With negative_fraction < 1 the no-birth rows are thinned and weighted like real train tables.
+    """
+    folder = data / "tables" / split
+    folder.mkdir(parents=True)
+    rows = {}
+    for day in days:
+        rng = np.random.default_rng(int(day))
+        n = 6000
+        x = rng.normal(size=(n, len(FEATURE_NAMES))).astype(np.float32)
+        max_dbz = x[:, FEATURE_NAMES.index("max_dbz")]
+        y = (rng.random(n) < 1 / (1 + np.exp(-(3 * max_dbz - 4)))).astype(np.int8)
+        keep = (y == 1) | (rng.random(n) < negative_fraction)
+        table = {"X": x, "y": y, "w": np.where(y == 1, 1.0, 1.0 / negative_fraction).astype(np.float32),
+                 "t0_slot": rng.integers(2, 130, n).astype(np.int16),
+                 "lead_min": rng.choice(TABLE_LEADS_MIN, n).astype(np.int16),
+                 "block_row": rng.integers(0, 15, n).astype(np.int16),
+                 "block_col": rng.integers(0, 20, n).astype(np.int16)}
+        np.savez_compressed(folder / f"{day}.npz", **{name: a[keep] for name, a in table.items()})
+        rows[day] = {"rows": int(keep.sum())}
+    rules = {"feature_names": FEATURE_NAMES, "features": features_cfg or {"neighbourhood_km": 20},
+             "negative_fraction": negative_fraction,
+             "labels_rules": {"leads": [1, 2, 3, 4, 5, 6], "cadence_min": 10, "region_shape": [15, 20]}}
+    (folder / "manifest.json").write_text(json.dumps(
+        {"rules": rules, "git_commit": f"commit-of-the-{split}-tables", "days": rows}))

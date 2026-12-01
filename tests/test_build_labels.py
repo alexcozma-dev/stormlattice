@@ -159,6 +159,27 @@ def test_main_refuses_the_test_split_and_days_of_another_split(data):
     assert not (data / "labels").exists()
 
 
+def test_main_opens_the_test_split_only_with_final_and_a_reason(data):
+    write_day(data / "frames" / "20260601.npz")             # the first test day's name; synthetic frames
+    run = ["--split", "test", "--days", "20260601", "--workers", "1"]
+    with pytest.raises(SystemExit, match="test days are opened only at the final evaluation"):
+        build_labels.main(run)                              # the old refusal, word for word
+    with pytest.raises(SystemExit, match="--final needs --reason"):
+        build_labels.main(run + ["--final"])
+    with pytest.raises(SystemExit, match="--final is only for --split test"):
+        build_labels.main(["--split", "train", "--final", "--reason", "a slip"])
+    assert not (data / "labels").exists() and not (data / "test_opened.json").exists()
+
+    final = run + ["--final", "--reason", "final evaluation"]
+    build_labels.main(final)
+    assert (data / "labels" / "test" / "20260601.npz").exists()
+    build_labels.main(run + ["--final", "--reason", "a second look"])      # nothing to build: still recorded
+    opened = json.loads((data / "test_opened.json").read_text())
+    assert [record["reason"] for record in opened] == ["final evaluation", "a second look"]
+    assert set(opened[0]) == {"utc", "git_commit", "script", "argv", "reason"}
+    assert opened[0]["script"] == "scripts/build_labels.py" and opened[0]["argv"] == final
+
+
 def test_main_refuses_a_manifest_with_other_rules(data, monkeypatch):
     build_labels.main(["--split", "train", "--days", DAY, "--workers", "1"])
     other = {**RULES, "tolerance_km": 5.0}

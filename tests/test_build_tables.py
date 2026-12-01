@@ -166,6 +166,30 @@ def test_main_refuses_the_test_split_and_a_split_without_labels(data):
     assert not (data / "tables").exists()
 
 
+def test_main_builds_complete_test_tables_only_with_final_and_a_reason(data):
+    write_day(data / "frames" / "20260601.npz")                         # the first test day
+    build_labels.main(["--split", "test", "--days", "20260601", "--workers", "1",
+                       "--final", "--reason", "final evaluation"])
+    run = ["--split", "test", "--workers", "1"]
+    with pytest.raises(SystemExit, match="test days are opened only at the final evaluation"):
+        build_tables.main(run)
+    with pytest.raises(SystemExit, match="--final needs --reason"):
+        build_tables.main(run + ["--final"])
+    with pytest.raises(SystemExit, match="--final is only for --split test"):
+        build_tables.main(["--split", "train", "--final", "--reason", "a slip"])
+    assert not (data / "tables").exists()
+
+    final = run + ["--final", "--reason", "final evaluation"]
+    build_tables.main(final)
+    manifest = json.loads((data / "tables" / "test" / "manifest.json").read_text())
+    stats = manifest["days"]["20260601"]
+    assert manifest["rules"]["negative_fraction"] == 1.0                # complete, like validation days
+    assert stats["negatives_kept"] == stats["negatives_seen"]
+    opened = json.loads((data / "test_opened.json").read_text())
+    assert [record["script"] for record in opened] == ["scripts/build_labels.py", "scripts/build_tables.py"]
+    assert opened[1]["argv"] == final and opened[1]["reason"] == "final evaluation"
+
+
 def test_main_refuses_labels_built_for_other_leads(data):
     path = data / "labels" / "train" / "manifest.json"
     labels_manifest = json.loads(path.read_text())
