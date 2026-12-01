@@ -50,8 +50,9 @@ def test_chance_text_keeps_two_significant_digits():
 
 
 def test_briefing_facts_by_hand():
-    model = {"trained_commit": "abc", "validation_bss_raw": 0.1, "test_bss_core": 0.1234,
-             "interval95": [0.081, 0.149], "test_days": 31}
+    model = {"trained_commit": "abc", "validation_bss_raw": 0.1, "test_capture1_core": 0.2018,
+             "test_capture1_clim": 0.0241, "capture1_interval95": [0.18, 0.225], "test_auc_core": 0.884,
+             "test_bss_core": 0.00214, "interval95": [0.0011, 0.0029], "test_days": 31}
     facts = build_briefings.briefing_facts(forecast_card(at("18:00")), "2022-06-01T18:00:38Z", model)
     assert facts == {
         # 12% at +10 and at +30: the earlier one is named
@@ -62,8 +63,9 @@ def test_briefing_facts_by_hand():
                      "(a storm cell is 35 dBZ or more).",
         "BIRTH-1800": "Highest chances that a new storm forms in a block within 20 km of the route: "
                       "3.2% at +30 min, 4.1 km from the route; 0.4% at +60 min, 0.0 km from the route.",
-        "MODEL-TEST": "On 31 held-out test days the calibrated birth model's Brier skill score against "
-                      "climatology at leads of 30-60 min was 0.12 (95% interval 0.08 to 0.15).",
+        "MODEL-TEST": "On 31 held-out days the top 1% of blocks flagged by the birth model held 20.2% of "
+                      "new storms at 30-60 min (climatology: 2.4%). Its Brier skill score against "
+                      "climatology was 0.002 (95% interval 0.001 to 0.003).",
     }
     # no test scores yet: no MODEL-TEST; no blocks near the route: said in words
     quiet = forecast_card(at("18:00"), births=[])

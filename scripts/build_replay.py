@@ -207,7 +207,11 @@ def load_birth_model():
 def model_summary():
     """index.json's "model": the commit the model was trained at and its scores, from the reports
     next to it. None without report.json. The test scores are there only once
-    scripts/evaluate.py has written test_report.json.
+    scripts/evaluate.py has written test_report.json. All of them are for the core group, leads
+    30-60 min: test_capture1_core and test_capture1_clim (the share of births in the top 1% of rows
+    by the calibrated model and by the climatology), capture1_interval95 (the model's), test_auc_core
+    (the model's ROC AUC), test_bss_core with interval95 (Brier skill against the climatology), and
+    test_days.
     """
     report_path, test_path = ARTIFACTS_DIR / "report.json", ARTIFACTS_DIR / "test_report.json"
     if not report_path.exists():
@@ -218,7 +222,11 @@ def model_summary():
     if test_path.exists():
         test = json.loads(test_path.read_text())
         core = test["scores"]["core"]
-        summary.update({"test_bss_core": core["bss_calibrated_vs_climatology"],
+        summary.update({"test_capture1_core": core["capture_top1_calibrated"],
+                        "test_capture1_clim": core["capture_top1_climatology"],
+                        "capture1_interval95": core["capture_top1_calibrated_interval95"],
+                        "test_auc_core": core["auc_calibrated"],
+                        "test_bss_core": core["bss_calibrated_vs_climatology"],
                         "interval95": core["bss_calibrated_vs_climatology_interval95"],
                         "test_days": test["days"]["scored"]})
     return summary

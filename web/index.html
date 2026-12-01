@@ -269,15 +269,12 @@
     // The birth model's line in the header, only once it has test scores, and what the forecast is.
     function showModel(index) {
       const m = index.model;
-      if (m && typeof m.test_bss_core === "number") {
-        const two = value => value.toFixed(2);
-        const range = m.interval95 && m.interval95.every(v => typeof v === "number")
-          // "0.08-0.15"; with a negative end a hyphen would read as a minus sign
-          ? " (95% " + (m.interval95[0] < 0 ? two(m.interval95[0]) + " to " + two(m.interval95[1])
-                                              : two(m.interval95[0]) + "-" + two(m.interval95[1])) + ")"
-          : "";
-        el("model-line").textContent = "Birth model on " + m.test_days + " held-out days: Brier skill vs " +
-          "climatology " + two(m.test_bss_core) + range + " at 30-60 min.";
+      if (m && typeof m.test_capture1_core === "number") {
+        const share = value => (100 * value).toFixed(1) + "%";
+        el("model-line").textContent = "On " + m.test_days + " held-out days the top 1% of blocks flagged by " +
+          "the birth model held " + share(m.test_capture1_core) + " of new storms at 30-60 min" +
+          (typeof m.test_capture1_clim === "number" ? " (climatology: " + share(m.test_capture1_clim) + ")" : "") +
+          ".";
         el("model-line").hidden = false;
       }
       if (index.birth_legend) {

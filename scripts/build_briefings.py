@@ -27,9 +27,10 @@ The facts are computed in code and are the only thing the LLM sees. Each id is w
     ROUTE-<HHMM>    the risk and level for leaving now, and the lowest-risk departure in the window
     MRMS-<HHMM>     the radar frame's time and the storm cells within the buffer of the route now
     BIRTH-<HHMM>    the blocks near the route where a new storm is most likely (births_near_route)
-    MODEL-TEST      the birth model's test score with its interval and number of days; only if
-                    index.json has it, that is, if artifacts/birth/test_report.json existed when
-                    the replay was built
+    MODEL-TEST      the birth model's test result, as the page's header line gives it (the share
+                    of new storms in the model's top 1% of blocks, and the climatology's), plus
+                    its Brier skill; only if index.json has it, that is, if
+                    artifacts/birth/test_report.json existed when the replay was built
 
 llm.client.brief writes the text: the LLM's draft if it passes the guardrail (no number that is
 not in the facts; one regeneration), otherwise the template, with the reason. With no API key
@@ -143,12 +144,15 @@ def briefing_facts(card: dict, time_utc: str, model: dict | None) -> dict:
     else:
         facts[f"BIRTH-{hhmm}"] = f"No block within {buffer_km} km of the route has a birth forecast."
 
-    if model and model.get("test_bss_core") is not None:
+    if model and model.get("test_capture1_core") is not None:
         low, high = model.get("interval95") or (None, None)
-        interval = f" (95% interval {low:.2f} to {high:.2f})" if low is not None and high is not None else ""
-        facts["MODEL-TEST"] = (f"On {model['test_days']} held-out test days the calibrated birth model's "
-                               f"Brier skill score against climatology at leads of {CORE_LEADS_TEXT} was "
-                               f"{model['test_bss_core']:.2f}{interval}.")
+        interval = f" (95% interval {low:.3f} to {high:.3f})" if low is not None and high is not None else ""
+        # The first sentence is the page's header line (web/index.html, showModel).
+        facts["MODEL-TEST"] = (f"On {model['test_days']} held-out days the top 1% of blocks flagged by the "
+                               f"birth model held {model['test_capture1_core']:.1%} of new storms at "
+                               f"{CORE_LEADS_TEXT} (climatology: {model['test_capture1_clim']:.1%}). Its "
+                               f"Brier skill score against climatology was {model['test_bss_core']:.3f}"
+                               f"{interval}.")
     return facts
 
 

@@ -8,7 +8,8 @@ import numpy as np
 import pytest
 import xgboost
 import yaml
-from conftest import MODEL_PARAMS, write_tables
+from conftest import MODEL_PARAMS, exact_capture, write_tables
+from sklearn.metrics import roc_auc_score
 
 from scripts import evaluate, train_birth
 from stormlattice import metrics
@@ -169,6 +170,28 @@ def test_evaluate_scores_the_test_days_and_writes_both_outputs(repo, tmp_path, c
     assert first_day["n"] == 6000
     assert first_day["brier_calibrated"] == pytest.approx(metrics.brier(p_cal[:6000], y[:6000]))
 
+    # Ranking scores, counted from bins a day at a time, against sklearn and a full sort of every row.
+    # p_clim is random here (hand-made blocks and hours), so the climatology has no skill.
+    assert report["headline"] == "scores.core.capture_top1_calibrated" and report["split"] == "test"
+    for row, rows in ((scores["all"], slice(None)), (scores["core"], core), (by_lead["10"], lead_min == 10)):
+        assert row["births"] == y[rows].sum()
+        for name, p in (("calibrated", p_cal), ("climatology", p_clim)):
+            assert row[f"auc_{name}"] == pytest.approx(roc_auc_score(y[rows], p[rows]), abs=0.002)
+            for top, fraction in (("top1", 0.01), ("top5", 0.05)):
+                share = row[f"capture_{top}_{name}"]
+                assert share == pytest.approx(exact_capture(p[rows], y[rows], fraction), abs=0.002)
+                assert row[f"lift_{top}_{name}"] == pytest.approx(share / fraction)
+        assert row["auc_calibrated"] > 0.8 and 0.4 < row["auc_climatology"] < 0.6
+        assert row["capture_top5_calibrated"] > 3 * 0.05 > row["capture_top5_climatology"]
+    # The headline's interval, and what it was counted from: each day's births above the boundary.
+    low, high = scores["core"]["capture_top1_calibrated_interval95"]
+    assert low <= scores["core"]["capture_top1_calibrated"] <= high
+    assert "capture_top1_calibrated_interval95" not in scores["all"]
+    by_day = [report["by_day"][day]["core"] for day in TEST_DAYS]
+    assert sum(d["births"] for d in by_day) == scores["core"]["births"]
+    assert sum(d["births_in_top1_calibrated"] for d in by_day) / scores["core"]["births"] == pytest.approx(
+        scores["core"]["capture_top1_calibrated"])
+
     # reliability of the calibrated model: every row is in one bin
     reliability = report["reliability"]
     assert sum(reliability["count"]) == 18000 and 2 <= len(reliability["count"]) <= 20
@@ -178,16 +201,28 @@ def test_evaluate_scores_the_test_days_and_writes_both_outputs(repo, tmp_path, c
     weighted = np.dot(reliability["observed_share"], reliability["count"]) / 18000
     assert weighted == pytest.approx(y.mean())                          # the bins hold every birth
 
-    # docs/results.md: the core group first, every number labelled, and the same text printed
+    # docs/results.md leads with the headline sentence; then the two tables, the core group first in
+    # each; every number is labelled; the same text is printed
     assert text in printed
-    assert text.count("3 test days, held out") == 3
+    c = scores["core"]
+    bss_low, bss_high = c["bss_calibrated_vs_climatology_interval95"]
+    assert text.splitlines()[2] == (
+        "**At 30-60 min on 3 held-out test days, the 1% of blocks the birth model ranks highest held "
+        f"{c['capture_top1_calibrated']:.1%} (95% {100 * low:.1f}-{100 * high:.1f}) of new storms; "
+        f"climatology's top 1% held {c['capture_top1_climatology']:.1%}.** "
+        f"ROC AUC: model {c['auc_calibrated']:.3f}, climatology {c['auc_climatology']:.3f}. "
+        f"Brier skill vs climatology: {c['bss_calibrated_vs_climatology']:.3f} "
+        f"({bss_low:.3f}-{bss_high:.3f}) "
+        f"(small by nature for events this rare: about {10000 * c['base_rate']:.0f} in 10,000 rows).")
+    assert text.count("3 test days, held out") == 3            # the "written by" line and both tables
     assert "chosen before scoring, by the rule written above `replay:` in `config/days.yaml`" in text
-    assert f"**{scores['core']['bss_calibrated_vs_climatology']:.3f}**" in text
     table = [line for line in text.splitlines() if line.startswith("|")]
-    assert [line.split("|")[1].strip() for line in table[2:]] == [
-        "core: leads 30-60 min", "+10 min", "+20 min", "+30 min", "+40 min", "+50 min", "+60 min",
-        "all leads"]
-    assert "BSS, calibrated vs climatology (headline)" in table[0] and "Brier, zero" in table[0]
+    names = ["core: leads 30-60 min", "+10 min", "+20 min", "+30 min", "+40 min", "+50 min", "+60 min",
+             "all leads"]
+    assert [line.split("|")[1].strip() for line in table] == ["Leads", "---", *names, "Leads", "---", *names]
+    assert "ROC AUC, model" in table[0] and "Births in the model's top 1% of rows (lift)" in table[0]
+    assert f"{c['capture_top1_calibrated']:.1%} ({c['lift_top1_calibrated']:.1f}x)" in table[2]
+    assert "BSS, calibrated vs climatology" in table[10] and "Brier, zero" in table[10]
 
     opened = json.loads((data / "test_opened.json").read_text())
     assert len(opened) == 1 and opened[0]["script"] == "scripts/evaluate.py"
@@ -199,6 +234,50 @@ def test_evaluate_scores_the_test_days_and_writes_both_outputs(repo, tmp_path, c
     with pytest.raises(SystemExit, match="No table for 1 of the 4 test days \\(20260610\\)"):
         evaluate.main(RUN)
     evaluate.main(RUN + ["--allow-missing-days"])
-    assert "3 of the 4 test days, held out (no table for 20260610)" in (repo / "results.md").read_text()
+    text = (repo / "results.md").read_text()
+    assert "3 of the 4 test days, held out (no table for 20260610)" in text
+    assert text.splitlines()[2].startswith("**At 30-60 min on 3 of the 4 held-out test days, the 1% of ")
     assert json.loads((artifacts / "test_report.json").read_text())["days"]["missing"] == ["20260610"]
     assert len(json.loads((data / "test_opened.json").read_text())) == 2    # every scoring run is on record
+
+
+def test_validation_split_gives_the_same_scores_and_opens_nothing(repo, tmp_path, capsys):
+    repo, data = repo
+    write_tables(data, "train", TRAIN_DAYS, 0.5)
+    write_tables(data, "validation", VALIDATION_DAYS, 1.0)
+    train_birth.main([])
+    # No replay days, days.yaml not committed, no test tables, no --reason: none of that is asked for.
+    write_days(repo, TEST_DAYS, replay=[])
+    capsys.readouterr()
+    evaluate.main(["--split", "validation"])
+    printed = capsys.readouterr().out
+    artifacts = tmp_path / "artifacts" / "birth"
+    assert sorted(p.name for p in artifacts.iterdir()) == [
+        "calibration.npz", "climatology.npz", "model.json", "report.json", "validation_scores.json"]
+    assert not (repo / "results.md").exists() and not (data / "test_opened.json").exists()
+
+    report = json.loads((artifacts / "validation_scores.json").read_text())
+    assert report["split"] == "validation" and "replay_days" not in report
+    assert report["days"] == {"scored": 2, "missing": [], "list": VALIDATION_DAYS}
+    assert report["headline"] == "scores.core.capture_top1_calibrated"
+    core = report["scores"]["core"]
+    assert core["auc_calibrated"] > 0.8 and core["capture_top5_calibrated"] > 3 * 0.05
+    low, high = core["capture_top1_calibrated_interval95"]
+    assert low <= core["capture_top1_calibrated"] <= high
+    assert report["scores"]["all"]["n"] == 12000 and list(report["scores"]["by_lead_min"]) == [
+        "10", "20", "30", "40", "50", "60"]
+    # the Brier scores are those of train_birth's own validation report
+    trained = json.loads((artifacts / "report.json").read_text())["scores"]["overall"]
+    assert report["scores"]["all"]["brier_calibrated"] == pytest.approx(trained["brier_calibrated"])
+    assert report["scores"]["all"]["brier_climatology"] == pytest.approx(trained["brier_climatology"])
+    # printed, and plainly not the test result
+    assert "**At 30-60 min on 2 validation days, the 1% of blocks the birth model ranks highest" in printed
+    assert "in-sample and optimistic. This is not the test result." in printed
+    assert "Replay days" not in printed and "held-out" not in printed
+
+    # the test days still need their reason and their replay days
+    with pytest.raises(SystemExit) as no_reason:
+        evaluate.main([])
+    assert no_reason.value.code == 2
+    with pytest.raises(SystemExit, match="replay in .* is empty"):
+        evaluate.main(RUN)

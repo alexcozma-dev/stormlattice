@@ -1,5 +1,6 @@
 """Helpers shared by more than one test file: a fake S3, fake MRMS keys, a synthetic storm and storm day,
-hand-made feature tables, small birth-model settings and a tiny trained birth model."""
+hand-made feature tables, small birth-model settings, a tiny trained birth model, and capture from
+a full sort."""
 
 from __future__ import annotations
 
@@ -115,3 +116,14 @@ def train_tiny_model(tmp_path, monkeypatch):
     write_tables(data, "validation", ["20250601", "20250603"], 1.0)
     train_birth.main([])
     return artifacts
+
+
+def exact_capture(p, y, top_fraction):
+    """Share of births in the top_fraction of rows by p, from a full sort. Rows that share the
+    boundary probability are taken in proportion, as if in random order."""
+    wanted = top_fraction * len(p)
+    _, count = np.unique(-p, return_counts=True)            # the rows of each probability, highest first
+    births = np.add.reduceat(y[np.argsort(-p, kind="stable")].astype(float), np.cumsum(count) - count)
+    above = np.cumsum(count) - count
+    share = np.clip((wanted - above) / count, 0, 1)
+    return (share * births).sum() / y.sum()

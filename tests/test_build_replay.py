@@ -154,12 +154,16 @@ def test_with_a_model_the_slots_with_history_get_the_forecast(replay, tmp_path, 
     # A rebuild draws the same members (seeded by day and slot); with test scores the model block has them.
     (artifacts / "test_report.json").write_text(json.dumps({
         "days": {"scored": 31},
-        "scores": {"core": {"bss_calibrated_vs_climatology": 0.12,
-                            "bss_calibrated_vs_climatology_interval95": [0.08, 0.15]}}}))
+        "scores": {"core": {"capture_top1_calibrated": 0.202, "capture_top1_climatology": 0.024,
+                            "capture_top1_calibrated_interval95": [0.18, 0.225], "auc_calibrated": 0.884,
+                            "bss_calibrated_vs_climatology": 0.002,
+                            "bss_calibrated_vs_climatology_interval95": [0.001, 0.003]}}}))
     build_replay.main([DAY])
     assert [read(out / frame["route"]) for frame in index["frames"]] == cards
-    assert read(out / "index.json")["model"] == {**index["model"], "test_bss_core": 0.12,
-                                                 "interval95": [0.08, 0.15], "test_days": 31}
+    assert read(out / "index.json")["model"] == {
+        **index["model"], "test_capture1_core": 0.202, "test_capture1_clim": 0.024,
+        "capture1_interval95": [0.18, 0.225], "test_auc_core": 0.884, "test_bss_core": 0.002,
+        "interval95": [0.001, 0.003], "test_days": 31}
 
 
 def test_a_held_out_day_needs_the_flag_and_is_then_recorded(replay, tmp_path, capsys):
