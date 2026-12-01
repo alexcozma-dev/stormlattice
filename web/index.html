@@ -71,9 +71,28 @@
     #window-chart .threshold { stroke: #c9ccd1; stroke-width: 1; stroke-dasharray: 3 3; }
     #window-chart .slot { fill: transparent; }
     #window-chart .slot:hover { fill: rgba(255, 255, 255, 0.06); }
-    #legend { display: flex; }
-    #legend div { flex: 1; text-align: left; font-size: 10px; color: #8a8f96; }
-    #legend i { display: block; height: 10px; margin-bottom: 2px; }
+    .legend { display: flex; }
+    .legend div { flex: 1; text-align: left; font-size: 10px; color: #8a8f96; }
+    .legend i { display: block; height: 10px; margin-bottom: 2px; }
+    #birth-legend { margin-bottom: 6px; }
+    /* Overlay controls under the time slider. */
+    .overlay-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 8px; }
+    .overlay-row label { display: flex; align-items: center; gap: 6px; }
+    .overlay-row input { accent-color: #9272e4; }
+    select { padding: 2px 6px; border: 1px solid #3a4049; border-radius: 4px; background: #1b2026;
+             color: #e6e6e6; font: inherit; }
+    /* Departure table: the same numbers as the chart, as text. */
+    #window-table { width: 100%; margin-top: 6px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    #window-table th { padding: 2px 6px 2px 0; text-align: left; font-size: 11px; font-weight: 400; color: #8a8f96; }
+    #window-table td { padding: 3px 6px 3px 0; border-top: 1px solid #2a2f36; }
+    #window-table .level { font-size: 11px; }
+    #window-table .level i { width: 10px; height: 10px; }
+    #route-advisory { margin-top: 8px; font-weight: 600; }
+    /* Briefing: the text keeps the template's line breaks; fact ids are small chips. */
+    #briefing { white-space: pre-line; }
+    #briefing-facts { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+    .chip { padding: 1px 6px; border: 1px solid #3a4049; border-radius: 10px; font-size: 11px; color: #c9ccd1;
+            font-variant-numeric: tabular-nums; cursor: help; }
 
     footer { padding: 8px 16px; font-size: 12px; color: #8a8f96; border-top: 1px solid #2a2f36; }
 
@@ -90,6 +109,7 @@
     <h1>StormLattice</h1>
     <span class="banner" id="mode">LOADING</span>
     <span class="banner-detail" id="mode-detail"></span>
+    <span class="banner-detail" id="model-line" hidden></span>
   </header>
 
   <main>
@@ -109,6 +129,11 @@
           <input id="slider" type="range" min="0" max="0" step="1" value="0" aria-label="Radar frame time (UTC)">
         </div>
         <div class="ends"><span id="first"></span><span id="last"></span></div>
+        <div class="overlay-row" id="birth-controls" hidden>
+          <label><input id="birth-toggle" type="checkbox" checked> New-storm chance</label>
+          <label>lead <select id="birth-lead" aria-label="Lead time of the new-storm chance"></select></label>
+          <span class="muted" id="birth-valid"></span>
+        </div>
       </div>
     </div>
 
@@ -125,7 +150,13 @@
         <div id="route-window" hidden>
           <h3 id="window-title">Departure window</h3>
           <svg id="window-chart" viewBox="0 0 308 156" role="img" aria-label="Route risk by departure time"></svg>
+          <table id="window-table">
+            <thead><tr><th>Leave</th><th>UTC</th><th>Risk</th><th>Level</th></tr></thead>
+            <tbody></tbody>
+          </table>
         </div>
+        <p id="route-advisory" hidden>Advisory only: the operator decides.</p>
+        <p class="muted" id="route-label" hidden></p>
         <p class="muted" id="route-note"></p>
         <p class="muted" id="route-settings"></p>
       </section>
@@ -135,13 +166,20 @@
           <dt>Radar</dt><dd id="data-source">-</dd>
           <dt>Kind</dt><dd id="data-kind">-</dd>
           <dt>Valid</dt><dd id="data-valid">-</dd>
+          <dt id="data-forecast-name" hidden>Forecast</dt><dd id="data-forecast" hidden></dd>
           <dt>Built</dt><dd id="data-built">-</dd>
         </dl>
       </section>
       <section>
         <h2>Reflectivity (dBZ)</h2>
-        <div id="legend"></div>
+        <div id="legend" class="legend"></div>
         <p class="muted" id="legend-note"></p>
+      </section>
+      <section id="birth-section" hidden>
+        <h2>New-storm chance (%)</h2>
+        <div id="birth-legend" class="legend"></div>
+        <p id="birth-text"></p>
+        <p class="muted" id="birth-note"></p>
       </section>
       <section>
         <h2>Corridor</h2>
@@ -150,7 +188,10 @@
       <section>
         <h2>Briefing</h2>
         <span class="tag" id="briefing-tag" hidden>PLACEHOLDER &middot; NOT LLM OUTPUT</span>
+        <p class="muted" id="briefing-time" hidden></p>
         <p id="briefing">-</p>
+        <div id="briefing-facts" hidden></div>
+        <p class="muted" id="briefing-source" hidden></p>
       </section>
     </aside>
   </main>
@@ -162,8 +203,9 @@
   <script>
     // Everything shown comes from static files written by scripts/build_replay.py:
     //   replay/days.json, replay/<YYYYMMDD>/index.json, obs_<HHMM>.png, route_<HHMM>.json,
-    //   briefing.json
-    // so the page works from nginx alone, with the API down. Paths are relative on purpose.
+    //   birth_<HHMM>_<L>.png, briefing.json
+    // and by scripts/build_briefings.py: briefing_<HHMM>.json. The page never calls the LLM or the
+    // model: it works from nginx alone, with the API down. Paths are relative on purpose.
     // All times are UTC and are shown exactly as index.json gives them (no Date objects, so the
     // browser's time zone can never leak in).
 
@@ -178,6 +220,12 @@
     const el = id => document.getElementById(id);
     const dateOf = iso => iso.slice(0, 10);           // "2022-06-01T18:00:38Z" -> "2022-06-01"
     const timeOf = iso => iso.slice(11, 19) + " UTC"; //                        -> "18:00:38 UTC"
+    const minuteOf = iso => iso.slice(11, 16);        //                        -> "18:00"
+    // "18:00" some minutes later, by arithmetic on the text: 18:00 + 30 -> "18:30", 23:50 + 20 -> "00:10".
+    const later = (hhmm, minutes) => {
+      const total = (Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5)) + minutes) % 1440;
+      return String(Math.floor(total / 60)).padStart(2, "0") + ":" + String(total % 60).padStart(2, "0");
+    };
 
     async function getJson(url) {
       const response = await fetch(url, { cache: "no-cache" });
@@ -194,11 +242,14 @@
       const index = await getJson(base + "index.json");
 
       showMode(index);
+      showModel(index);
       showLegend(index.legend);
       const map = makeMap(index);
       showCorridor(map, index.route);
-      showFrames(map, index, base);
-      showBriefing(base);
+      // A day with briefings shows the one for the slider time; a day without keeps the placeholder file.
+      const timed = Array.isArray(index.briefings) && index.briefings.length > 0;
+      if (!timed) showBriefing(base);
+      showFrames(map, index, base, timed ? frame => showTimedBriefing(base, index.briefings, frame) : null);
     }
 
     function showMode(index) {
@@ -211,6 +262,30 @@
       el("data-built").textContent = "replay files built " + dateOf(index.built_utc) + " " + timeOf(index.built_utc);
       el("first").textContent = dateOf(first) + " " + timeOf(first);
       el("last").textContent = dateOf(last) + " " + timeOf(last);
+      if (index.mode === "replay")
+        el("disclaimer").textContent += " Replay of recorded NOAA MRMS radar, " + dateOf(first) + ". All times UTC.";
+    }
+
+    // The birth model's line in the header, only once it has test scores, and what the forecast is.
+    function showModel(index) {
+      const m = index.model;
+      if (m && typeof m.test_bss_core === "number") {
+        const two = value => value.toFixed(2);
+        const range = m.interval95 && m.interval95.every(v => typeof v === "number")
+          // "0.08-0.15"; with a negative end a hyphen would read as a minus sign
+          ? " (95% " + (m.interval95[0] < 0 ? two(m.interval95[0]) + " to " + two(m.interval95[1])
+                                              : two(m.interval95[0]) + "-" + two(m.interval95[1])) + ")"
+          : "";
+        el("model-line").textContent = "Birth model on " + m.test_days + " held-out days: Brier skill vs " +
+          "climatology " + two(m.test_bss_core) + range + " at 30-60 min.";
+        el("model-line").hidden = false;
+      }
+      if (index.birth_legend) {
+        el("data-forecast-name").hidden = el("data-forecast").hidden = false;
+        el("data-forecast").textContent = "route card and new-storm chance: advection plus the birth model, " +
+          "issued at the frame time, out to +60 min" + (m && m.trained_commit ? " (model trained at commit " +
+          m.trained_commit.slice(0, 7) + ")" : "");
+      }
     }
 
     function showLegend(legend) {
@@ -261,14 +336,17 @@
       }
     }
 
-    function showFrames(map, index, base) {
+    function showFrames(map, index, base, onFrame) {
       const frames = index.frames, b = index.bounds;
+      const bounds = [[b.lat_min, b.lon_min], [b.lat_max, b.lon_max]];
+      // The new-storm chance goes under the radar, so an observed storm is never hidden by it.
+      const births = L.imageOverlay(EMPTY_IMAGE, bounds, { opacity: 0.75, className: "radar", interactive: false }).addTo(map);
       // The PNG rows are evenly spaced in Web Mercator y (stormlattice/overlay.py), so placing
       // the image by its bounds is exact. A plain lat/lon image here would be off by up to 5 km.
-      const radar = L.imageOverlay(EMPTY_IMAGE, [[b.lat_min, b.lon_min], [b.lat_max, b.lon_max]],
-        { opacity: 0.8, className: "radar", interactive: false }).addTo(map);
+      const radar = L.imageOverlay(EMPTY_IMAGE, bounds, { opacity: 0.8, className: "radar", interactive: false }).addTo(map);
       const slider = el("slider");
       let current = 0, timer = null;
+      const hasBirths = setUpBirths(index, base, () => show(current));
 
       function show(i) {
         current = (i + frames.length) % frames.length;       // wraps at both ends
@@ -280,7 +358,9 @@
         el("count").textContent = "frame " + (current + 1) + " of " + frames.length;
         el("noframe").hidden = Boolean(frame.obs);
         el("data-valid").textContent = frame.obs ? dateOf(frame.time_utc) + " " + timeOf(frame.time_utc) : "no frame";
+        if (hasBirths) showBirths(births, base, frame);
         showRoute(base, frame);
+        if (onFrame) onFrame(frame);
       }
 
       function setPlaying(on) {
@@ -299,6 +379,47 @@
         if (frame.obs) new Image().src = base + frame.obs;
       }
       show(0);
+    }
+
+    // New-storm chance: one image per issue time and lead (birth_<HHMM>_<L>.png), listed per frame in
+    // index.json. Returns false, and leaves the controls hidden, for a day built without the birth model.
+    function setUpBirths(index, base, redraw) {
+      const withBirths = index.frames.filter(frame => frame.births);
+      if (!index.birth_legend || withBirths.length === 0) return false;
+      const leads = Object.keys(withBirths[0].births).sort((a, b) => a - b);
+      for (const lead of leads) el("birth-lead").add(new Option("+" + lead + " min", lead));
+      el("birth-lead").value = leads.includes("30") ? "30" : leads[0];    // 30 min: where the claim starts
+
+      index.birth_legend.forEach((step, i) => {
+        const item = document.createElement("div"), swatch = document.createElement("i");
+        swatch.style.background = step.rgb;
+        item.append(swatch, step.percent + (i === index.birth_legend.length - 1 ? "+" : ""));
+        el("birth-legend").append(item);
+      });
+      el("birth-note").textContent = "Drawn under the radar. Not drawn below " + index.birth_legend[0].percent +
+        "% or near the edge of the radar box, where the model is not scored.";
+      el("birth-controls").hidden = el("birth-section").hidden = false;
+
+      const preload = () => {           // the images of the chosen lead, so playback does not flicker
+        if (!el("birth-toggle").checked) return;
+        for (const frame of withBirths) new Image().src = base + frame.births[el("birth-lead").value];
+      };
+      el("birth-toggle").addEventListener("change", () => { preload(); redraw(); });
+      el("birth-lead").addEventListener("change", () => { preload(); redraw(); });
+      preload();
+      return true;
+    }
+
+    function showBirths(layer, base, frame) {
+      const lead = el("birth-lead").value, on = el("birth-toggle").checked;
+      const name = on && frame.births ? frame.births[lead] : null;
+      layer.setUrl(name ? base + name : EMPTY_IMAGE);
+      el("birth-text").textContent = "Chance a new storm forms in this 0.08\u00b0 block (about 8 km) in the 10 minutes " +
+        "starting at +" + lead + " min (calibrated).";
+      const from = later(minuteOf(frame.time_utc), Number(lead));
+      el("birth-valid").textContent = !on ? "" : name
+        ? "issued " + minuteOf(frame.time_utc) + ", for " + from + " to " + later(from, 10) + " UTC"
+        : "no forecast at this time (it needs this frame and the two before it)";
     }
 
     // The route card follows the time slider: each frame has its own route_<HHMM>.json. A file is
@@ -333,6 +454,9 @@
       const unavailable = !card || card.level === "unavailable";
       const hasWindow = Boolean(card) && !observedOnly && Array.isArray(card.departures);
       el("route-tag").hidden = !card || !card.label;
+      el("route-advisory").hidden = !card || observedOnly;
+      el("route-label").hidden = !card || observedOnly || unavailable || !card.label;
+      el("window-table").tBodies[0].replaceChildren();
       el("route-observed").hidden = !observedOnly || unavailable;
       el("route-risk-row").hidden = observedOnly && !unavailable;
       el("route-risk").hidden = observedOnly;
@@ -349,7 +473,10 @@
         el("route-settings").textContent = "";
         return;
       }
-      el("route-tag").textContent = card.label || "";
+      // A persistence card's label is a short tag. A forecast's label is a sentence on what the
+      // method leaves out: the tag names the method and the sentence goes below the numbers.
+      el("route-tag").textContent = observedOnly ? card.label || "" : "FORECAST \u00b7 " + card.method.toUpperCase();
+      el("route-label").textContent = card.label || "";
       el("route-level").dataset.level = card.level;
       el("route-level-word").textContent = LEVEL_WORD[card.level] || "UNKNOWN";
       el("route-reason").textContent = card.reason || "";
@@ -383,13 +510,29 @@
         el("window-title").textContent = "Departure window, leaving in the next " +
           card.departures[card.departures.length - 1].offset_min + " min";
         drawWindow(card);
+        drawTable(card);
+      }
+    }
+
+    // The departure window again as a table: offset, UTC time, risk and level, one row per departure.
+    function drawTable(card) {
+      for (const d of card.departures) {
+        const row = el("window-table").tBodies[0].insertRow();
+        row.insertCell().textContent = d.offset_min === 0 ? "now" : "+" + d.offset_min + " min";
+        row.insertCell().textContent = minuteOf(d.depart_utc);
+        row.insertCell().textContent = d.risk === null ? "n/a" : percent(d.risk);
+        const level = document.createElement("span");
+        level.className = "level";
+        level.dataset.level = d.level;
+        level.append(document.createElement("i"), LEVEL_WORD[d.level] || "UNKNOWN");
+        row.insertCell().append(level);
       }
     }
 
     // Departure-window chart: one column per departure, risk 0 to 100% on one axis.
     function drawWindow(card) {
       const svg = el("window-chart");
-      const W = 308, left = 30, right = 6, top = 16, bottom = 126;      // plot box, in viewBox units
+      const W = 308, left = 34, right = 6, top = 16, bottom = 126;      // plot box, in viewBox units
       const y = risk => bottom - risk * (bottom - top);
       const add = (tag, attrs, text) => {
         const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
@@ -441,6 +584,56 @@
       } catch (error) {
         el("briefing").textContent = "No briefing file for this day.";
       }
+    }
+
+    // A day with briefings (index.json "briefings", written ahead of time by scripts/build_briefings.py):
+    // the panel shows the latest one at or before the slider time. Times are compared as text, which
+    // works because every time is "YYYY-MM-DDTHH:MM:SSZ". Files are fetched once, like route cards.
+    const briefingFiles = new Map();
+    let briefingOnScreen = null;
+
+    async function showTimedBriefing(base, briefings, frame) {
+      const past = briefings.filter(b => b.time_utc <= frame.time_utc);
+      const entry = past.length ? past[past.length - 1] : null;
+      const name = entry ? entry.file : "";
+      if (briefingOnScreen === name) return;
+      briefingOnScreen = name;
+      if (!entry) {
+        drawBriefing(null, "No briefing yet at this time. The first one is for " +
+          minuteOf(briefings[0].time_utc) + " UTC.");
+        return;
+      }
+      try {
+        if (!briefingFiles.has(name)) briefingFiles.set(name, getJson(base + name));
+        const briefing = await briefingFiles.get(name);
+        if (briefingOnScreen === name) drawBriefing(briefing, "");
+      } catch (error) {
+        briefingFiles.delete(name);
+        if (briefingOnScreen === name) drawBriefing(null, "The briefing file " + name + " did not load.");
+      }
+    }
+
+    function drawBriefing(briefing, message) {
+      el("briefing-tag").hidden = true;
+      el("briefing-time").hidden = el("briefing-facts").hidden = el("briefing-source").hidden = !briefing;
+      el("briefing-facts").replaceChildren();
+      if (!briefing) { el("briefing").textContent = message; return; }
+      el("briefing-time").textContent = "For the radar frame of " + timeOf(briefing.time_utc) + ", " +
+        dateOf(briefing.time_utc) + ".";
+      el("briefing").textContent = briefing.text;
+      // The fact ids the text cites. Hover shows the fact itself, so a citation can be checked.
+      for (const id in briefing.facts) {
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.textContent = id;
+        chip.title = briefing.facts[id];
+        el("briefing-facts").append(chip);
+      }
+      el("briefing-source").textContent = briefing.source === "llm"
+        ? "Written by " + briefing.provider + " (" + briefing.model + ")" + (briefing.generated_utc
+            ? " at " + minuteOf(briefing.generated_utc) + " UTC on " + dateOf(briefing.generated_utc) : "") +
+          ". Every number in it was checked against the facts above."
+        : "Template: " + briefing.reason + ". Written by code from the facts above, not by a language model.";
     }
 
     start().catch(error => {

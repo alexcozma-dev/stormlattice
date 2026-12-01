@@ -1,7 +1,10 @@
 """Step 8: LLM calls. Provider, model and keys come from .env; every call goes through complete_json.
 
     complete_json(prompt, schema, llm) -> dict      one answer, validated against `schema`, cached on disk
+    complete_record(prompt, schema, llm) -> dict    the same answer with who gave it and when
     write_briefing(facts) -> str                    cites source ids; checked by guardrails
+    brief(facts, llm) -> dict                       a briefing that always exists: the LLM's, or the
+                                                    template with the reason; says which it is
     parse_notams(texts) -> ParsedNotams             not written yet (schema-constrained JSON; untrusted text)
 
 .env:  LLM_PROVIDER=gemini|openrouter (default gemini), GEMINI_API_KEY, OPENROUTER_API_KEY,
@@ -49,6 +52,9 @@ RETRY_STATUSES = (500, 502, 503, 504)   # the provider's side, usually overload;
 RETRY_ERRORS = (httpx.TimeoutException, httpx.ConnectError, httpx.ReadError, httpx.RemoteProtocolError)
 RETRY_DELAYS_S = (1.0, 2.0)             # waits between attempts, so 3 attempts in total
 BRIEFING_ATTEMPTS = 2                   # the first draft plus one regeneration
+# brief()'s reasons for a template that are fixed text, so a caller can test for them.
+NO_KEY_REASON = "no API key"
+UNGROUNDED_REASON = "the LLM drafts contained numbers that are not in the facts"
 
 BRIEFING_SYSTEM = (
     "You write a short weather briefing for an air-taxi operator from the FACTS in the user message. "
@@ -129,10 +135,24 @@ def complete_json(prompt: str, schema: type[BaseModel], llm: LLMConfig, system: 
     Raises LLMError if there is no key, the request fails, or the answer does not fit the schema.
     Only validated answers are cached. In tests `transport` replaces the network and `sleep` the waiting.
     """
+    return complete_record(prompt, schema, llm, system, transport, sleep)["output"]
+
+
+def complete_record(prompt: str, schema: type[BaseModel], llm: LLMConfig, system: str = "",
+                    transport: httpx.BaseTransport | None = None,
+                    sleep: Callable[[float], None] = time.sleep) -> dict:
+    """
+    complete_json's answer as its whole cache record: {"provider", "model", "generated_utc", "system",
+    "prompt", "output"}. "output" is what complete_json returns.
+
+    provider, model and generated_utc say who gave this answer and when, also when it comes from
+    the cache: an answer cached last week keeps last week's time and the provider of that day,
+    whatever `llm` names now. Raises LLMError like complete_json.
+    """
     json_schema = schema.model_json_schema()
     path = llm.cache_dir / f"{cache_key(prompt, system, json_schema)}.json"
     if path.exists():
-        return json.loads(path.read_text(encoding="utf-8"))["output"]
+        return json.loads(path.read_text(encoding="utf-8"))
 
     answered = llm
     try:
@@ -159,7 +179,7 @@ def complete_json(prompt: str, schema: type[BaseModel], llm: LLMConfig, system: 
     part = path.with_name(path.name + ".part")
     part.write_text(json.dumps(record, indent=2, ensure_ascii=False), encoding="utf-8")
     part.replace(path)      # rename only once it's complete
-    return output
+    return record
 
 
 def _ask(llm: LLMConfig, prompt: str, system: str, json_schema: dict, schema_name: str,
@@ -290,14 +310,56 @@ def write_briefing(facts: dict, llm: LLMConfig | None = None,
     containing a number that is not in the facts is regenerated once; if the second draft fails too,
     the template comes back instead. `llm` defaults to load_config(). Raises LLMError when the provider
     cannot be reached, so the caller decides what to show (template_briefing needs no LLM).
+    brief() is the same with the decision made: it never raises, and says where its text came from.
     """
-    llm = llm or load_config()
+    record = _grounded_draft(facts, llm or load_config(), transport, sleep)
+    return record["output"]["briefing"] if record else template_briefing(facts)
+
+
+def _grounded_draft(facts: dict, llm: LLMConfig, transport: httpx.BaseTransport | None,
+                    sleep: Callable[[float], None]) -> dict | None:
+    """The cache record (complete_record) of the first briefing draft with no number outside the facts.
+
+    None if the first draft and its regeneration both contain such a number. Raises LLMError when
+    the provider gives no answer.
+    """
     facts_text = json.dumps(facts, indent=2, ensure_ascii=False)
     prompt = f"FACTS:\n{facts_text}"
     for _ in range(BRIEFING_ATTEMPTS):
-        text = complete_json(prompt, Briefing, llm, system=BRIEFING_SYSTEM, transport=transport,
-                             sleep=sleep)["briefing"]
-        if not ungrounded_numbers(text, facts_text):
-            return text
+        record = complete_record(prompt, Briefing, llm, system=BRIEFING_SYSTEM, transport=transport,
+                                 sleep=sleep)
+        if not ungrounded_numbers(record["output"]["briefing"], facts_text):
+            return record
         prompt = f"FACTS:\n{facts_text}\n\n{BRIEFING_RETRY_NOTE}"
-    return template_briefing(facts)
+    return None
+
+
+def brief(facts: dict, llm: LLMConfig, transport: httpx.BaseTransport | None = None,
+          sleep: Callable[[float], None] = time.sleep) -> dict:
+    """
+    A briefing for `facts` that always exists, with where it came from:
+
+        {"text", "source", "provider", "model", "generated_utc", "reason"}
+
+    source "llm": text is a draft that passed the guardrail (as write_briefing). provider, model
+    and generated_utc are those of the answer that was used, read from its cache record, so a
+    cached briefing names the provider that wrote it and the time it was written. reason is None.
+    source "template": text is template_briefing(facts), written by code. provider and model are
+    None, generated_utc is now, and reason says why there is no LLM text: NO_KEY_REASON when no
+    provider has a key (and nothing is cached), UNGROUNDED_REASON when both drafts failed the
+    guardrail, otherwise "LLM unavailable: " and the start of the provider's error.
+    Never raises LLMError. `facts` and the other arguments are as for write_briefing.
+    """
+    record, reason = None, UNGROUNDED_REASON     # what stays true if both drafts fail the guardrail
+    try:
+        record = _grounded_draft(facts, llm, transport, sleep)
+    except LLMError as err:
+        has_key = llm.api_key or (llm.fallback is not None and llm.fallback.api_key)
+        # The start of the message only ("gemini returned HTTP 503"): the rest can be a long reply body.
+        reason = f"LLM unavailable: {str(err).split(':')[0]}" if has_key else NO_KEY_REASON
+    if record is None:
+        return {"text": template_briefing(facts), "source": "template", "provider": None, "model": None,
+                "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "reason": reason}
+    # .get: a record cached before generated_utc was stored has no time
+    return {"text": record["output"]["briefing"], "source": "llm", "provider": record.get("provider"),
+            "model": record.get("model"), "generated_utc": record.get("generated_utc"), "reason": None}

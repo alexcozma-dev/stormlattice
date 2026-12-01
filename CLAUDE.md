@@ -63,6 +63,8 @@ plain mv and rm so nothing is staged.
       baselines.py       persistence, probabilistic advection, climatology
       metrics.py         Brier, CSI and bias, hit rate and false alarms, bootstrap
       lattice.py         lattice v1: object deaths, block births, closed-form check
+      nowcast.py         replay nowcast: birth probability per block and lead; ensemble of the
+                         advected storms plus births (no deaths yet)
       route.py           route risk, classify, departure window
       llm/               client.py, schemas.py, guardrails.py
       api/app.py         FastAPI app
@@ -75,6 +77,8 @@ plain mv and rm so nothing is staged.
       check_buffer.py    early test 3: how often the corridor is blocked, per buffer
       build_geography.py static geography features -> artifacts/geography.npz
       build_replay.py    replay files for one storm day -> web/replay/<YYYYMMDD>/
+      build_briefings.py briefings for one replay day, written ahead of time ->
+                         web/replay/<YYYYMMDD>/briefing_<HHMM>.json
       build_labels.py    birth labels per storm day -> data/labels/<split>/
       build_tables.py    feature tables per storm day -> data/tables/<split>/
       train_birth.py     birth model, calibrator, climatology and report -> artifacts/birth/

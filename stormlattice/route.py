@@ -23,12 +23,14 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 import numpy as np
+from scipy import ndimage
 
 from stormlattice import geography, grid
 
 # Methods whose route card is a forecast: risk, level and departure window (route_card).
-# The probabilistic-advection and neighbourhood benchmarks join when they exist.
-FORECAST_METHODS = ("advection", "lattice")
+# "advection+births" is the ensemble of nowcast.py. The probabilistic-advection and neighbourhood
+# benchmarks join when they exist.
+FORECAST_METHODS = ("advection", "lattice", "advection+births")
 
 
 @dataclass
@@ -119,6 +121,21 @@ def footprint(cells: np.ndarray, buffer_km: float, shape: tuple[int, int]) -> np
         c0, c1 = max(c - rx, 0), min(c + rx + 1, nx)
         near[r0:r1, c0:c1] |= disk[r0 - r + ry:r1 - r + ry, c0 - c + rx:c1 - c + rx]
     return near
+
+
+def block_distance_km(cells: np.ndarray, shape: tuple[int, int], k: int) -> np.ndarray:
+    """Km from each k x k block to the route: (ny // k, nx // k), 0 for a block the route crosses.
+
+    cells: (P, 2) row and column of each route point (route_cells); shape: (ny, nx) of the grid.
+    Measured like footprint, between cell centres, from the block's cell nearest to the route:
+    a block is within buffer_km here exactly when one of its cells is in footprint(cells, buffer_km).
+    """
+    on_route = np.zeros(shape, dtype=bool)
+    on_route[cells[:, 0], cells[:, 1]] = True
+    # The transform measures to the nearest False cell; sampling makes one step come out in km.
+    dist_km = ndimage.distance_transform_edt(~on_route, sampling=(grid.DY_KM, grid.DX_KM))
+    ny, nx = shape
+    return dist_km.reshape(ny // k, k, nx // k, k).min(axis=(1, 3))
 
 
 def route_risk(states: np.ndarray, cells: np.ndarray, steps: np.ndarray, buffer_km: float) -> float:

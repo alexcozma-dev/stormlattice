@@ -9,7 +9,7 @@ import pytest
 from pydantic import BaseModel
 
 from stormlattice.llm import client
-from stormlattice.llm.client import LLMConfig, LLMError, cache_key, complete_json, write_briefing
+from stormlattice.llm.client import LLMConfig, LLMError, brief, cache_key, complete_json, write_briefing
 from stormlattice.llm.guardrails import ungrounded_numbers
 
 KEY = "FAKE-KEY-0123456789"
@@ -333,6 +333,59 @@ def test_write_briefing_lets_a_provider_failure_through(tmp_path):
         write_briefing(FACTS, gemini(tmp_path), transport=api.transport(), sleep=slept.append)
     assert len(api.requests) == 3
     assert slept == [1.0, 2.0]
+
+
+def test_brief_from_the_llm_names_who_wrote_it_and_when(tmp_path):
+    draft = "Route risk is 0.41 for the 15:10 UTC departure [ROUTE-1]. 3 storms lie within 20 km [MRMS-1808]."
+    api = FakeAPI(briefing_reply(draft))
+    out = brief(FACTS, gemini(tmp_path), transport=api.transport())
+    record = json.loads(next((tmp_path / "llm").glob("*.json")).read_text())
+    assert out == {"text": draft, "source": "llm", "provider": "gemini", "model": "gemini-test",
+                   "generated_utc": record["generated_utc"], "reason": None}
+    assert out["generated_utc"].endswith("Z") and len(out["generated_utc"]) == 20
+
+    # replay, on a machine with no key and another provider set: the cached answer is used, and it
+    # still names the provider that wrote it and the time it was written
+    again = brief(FACTS, openrouter(tmp_path, api_key=""), transport=no_network())
+    assert again == out
+
+
+def test_brief_uses_the_regenerated_draft_when_it_is_grounded(tmp_path):
+    good = "Route risk is 0.41 [ROUTE-1]."
+    api = FakeAPI(briefing_reply("Route risk is about 0.4 [ROUTE-1]."), briefing_reply(good))
+    out = brief(FACTS, gemini(tmp_path), transport=api.transport())
+    assert (out["text"], out["source"], out["provider"], out["reason"]) == (good, "llm", "gemini", None)
+    assert len(api.requests) == 2
+
+
+def test_brief_falls_back_to_the_template_when_the_provider_is_overloaded(tmp_path):
+    api, slept = FakeAPI(OVERLOADED, OVERLOADED, OVERLOADED), []
+    out = brief(FACTS, gemini(tmp_path), transport=api.transport(), sleep=slept.append)
+    assert len(api.requests) == 3 and slept == [1.0, 2.0]       # the client's own retries came first
+    assert out["source"] == "template" and out["text"] == client.template_briefing(FACTS)
+    assert "[ROUTE-1]" in out["text"] and "[MRMS-1808]" in out["text"]      # the same ids as citations
+    assert out["reason"] == "LLM unavailable: gemini returned HTTP 503"
+    assert out["provider"] is None and out["model"] is None and out["generated_utc"].endswith("Z")
+
+
+def test_brief_falls_back_to_the_template_after_two_ungrounded_drafts(tmp_path):
+    api = FakeAPI(briefing_reply("Risk is 0.4 [ROUTE-1]."), briefing_reply("Risk is 41% [ROUTE-1]."))
+    out = brief(FACTS, gemini(tmp_path), transport=api.transport())
+    assert len(api.requests) == 2
+    assert out["source"] == "template" and out["text"] == client.template_briefing(FACTS)
+    assert out["reason"] == client.UNGROUNDED_REASON and out["provider"] is None
+
+
+def test_brief_without_a_key_is_the_template(tmp_path):
+    out = brief(FACTS, gemini(tmp_path, api_key=""), transport=no_network())
+    assert out["source"] == "template" and out["reason"] == "no API key" == client.NO_KEY_REASON
+    assert out["text"] == client.template_briefing(FACTS)
+    # a fallback provider with a key that fails is not "no API key"
+    api = FakeAPI(OVERLOADED)
+    llm = gemini(tmp_path, api_key="")
+    llm.fallback = openrouter(tmp_path, api_key=OTHER_KEY)
+    out = brief(FACTS, llm, transport=api.transport())
+    assert out["source"] == "template" and out["reason"].startswith("LLM unavailable: no API key for gemini")
 
 
 def test_load_config_reads_the_environment(tmp_path, monkeypatch):

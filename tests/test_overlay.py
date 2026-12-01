@@ -59,3 +59,17 @@ def test_reflectivity_rgba():
     assert rgba[1, 0].tolist() == [3, 0, 244, 255]          # 15 dBZ is the first step
     assert rgba[1, 1].tolist() == [253, 248, 2, 255]        # 37 dBZ is in the 35-40 step: a storm
     assert rgba[1, 2].tolist() == [253, 253, 253, 255]      # above 75 dBZ keeps the last colour
+
+
+def test_birth_rgba_steps_and_transparency():
+    # edges at 0.1%, 0.3%, 1%, 3% and 10%; an edge value belongs to the step it opens
+    p = np.array([[np.nan, 0.0, 0.0009, 0.001, 0.0029],
+                  [0.003, 0.02, 0.05, 0.10, 0.9]])
+    rgba = overlay.birth_rgba(p)
+    assert rgba.shape == (2, 5, 4) and rgba.dtype == np.uint8
+    assert rgba[0, :3, 3].tolist() == [0, 0, 0]             # no forecast, 0 and under 0.1%: transparent
+    assert (rgba[..., 3].ravel()[3:] == 255).all()
+    steps = [0, 0, 1, 2, 3, 4, 4]                           # 0.1%, 0.29%, 0.3%, 2%, 5%, 10%, 90%
+    np.testing.assert_array_equal(rgba[..., :3].reshape(-1, 3)[3:], overlay.BIRTH_RGB[steps])
+    # one hue, light to dark: every channel falls from step to step
+    assert (np.diff(overlay.BIRTH_RGB.astype(int), axis=0) < 0).all()

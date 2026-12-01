@@ -13,6 +13,8 @@ ordinary bounds overlay (L.imageOverlay in Leaflet) and is then exact to half a 
 
 Latitudes are in degrees. Mercator y is in radians on the unit sphere, north positive.
 Arrays are (ny, nx), row 0 north. Images are (ny, nx, 4) uint8 RGBA.
+
+Two colour tables: reflectivity in dBZ (reflectivity_rgba) and birth probability (birth_rgba).
 """
 
 from __future__ import annotations
@@ -37,6 +39,21 @@ LEVEL_RGB = np.array([
     (248, 0, 253),      # 65  magenta
     (152, 84, 198),     # 70  purple
     (253, 253, 253),    # 75  white
+], dtype=np.uint8)
+
+
+# Birth probability colour table: one hue, light to dark, so more colour means more chance. Violet,
+# because the reflectivity table uses blue to red below 65 dBZ and the two are drawn together.
+# BIRTH_LEVELS holds the lower edge of each step as a probability (0.1%, 0.3%, 1%, 3%, 10%): about
+# three steps per factor of ten, because birth probabilities span several of those.
+# Below the first edge the image is transparent.
+BIRTH_LEVELS = np.array([0.001, 0.003, 0.01, 0.03, 0.10])
+BIRTH_RGB = np.array([
+    (218, 208, 247),    # 0.1%
+    (184, 163, 240),    # 0.3%
+    (146, 114, 228),    # 1%
+    (105, 66, 201),     # 3%
+    (66, 28, 148),      # 10% and above
 ], dtype=np.uint8)
 
 
@@ -99,5 +116,20 @@ def reflectivity_rgba(dbz: np.ndarray) -> np.ndarray:
     step = np.digitize(dbz[shown], DBZ_LEVELS) - 1      # 0 for 15-20 dBZ, ..., 12 for 75 and up
     rgba = np.zeros(dbz.shape + (4,), dtype=np.uint8)
     rgba[shown, :3] = LEVEL_RGB[step]
+    rgba[shown, 3] = 255
+    return rgba
+
+
+def birth_rgba(p: np.ndarray) -> np.ndarray:
+    """
+    Birth probability (ny, nx), 0..1, as an image: (ny, nx, 4) uint8 RGBA.
+
+    Cells below BIRTH_LEVELS[0] (0.1%) and NaN cells (no forecast there) are fully transparent.
+    Every other cell is opaque, in the colour of its step; 10% and above keeps the last colour.
+    """
+    shown = p >= BIRTH_LEVELS[0]                        # False for NaN, as in reflectivity_rgba
+    step = np.digitize(p[shown], BIRTH_LEVELS) - 1      # 0 for 0.1-0.3%, ..., 4 for 10% and above
+    rgba = np.zeros(p.shape + (4,), dtype=np.uint8)
+    rgba[shown, :3] = BIRTH_RGB[step]
     rgba[shown, 3] = 255
     return rgba

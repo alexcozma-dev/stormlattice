@@ -1,5 +1,5 @@
 """Helpers shared by more than one test file: a fake S3, fake MRMS keys, a synthetic storm and storm day,
-hand-made feature tables and small birth-model settings."""
+hand-made feature tables, small birth-model settings and a tiny trained birth model."""
 
 from __future__ import annotations
 
@@ -95,3 +95,23 @@ def write_tables(data, split, days, negative_fraction, features_cfg=None):
              "labels_rules": {"leads": [1, 2, 3, 4, 5, 6], "cadence_min": 10, "region_shape": [15, 20]}}
     (folder / "manifest.json").write_text(json.dumps(
         {"rules": rules, "git_commit": f"commit-of-the-{split}-tables", "days": rows}))
+
+
+def train_tiny_model(tmp_path, monkeypatch):
+    """Train the birth model on hand-made tables with scripts/train_birth.py; returns its artifacts folder.
+
+    The folder holds model.json, calibration.npz, climatology.npz and report.json. The model has
+    learned one thing: the higher max_dbz, the likelier a birth. On a radar frame that means
+    almost 0 in clear air (-32 dBZ) and a high probability wherever there is an echo.
+    Leaves STORM_DATA_DIR set to a folder of its own; set it again afterwards if the test needs one.
+    """
+    from scripts import train_birth  # here, not at the top: most test files never train a model
+
+    data, artifacts = tmp_path / "tiny_model_data", tmp_path / "artifacts" / "birth"
+    monkeypatch.setenv("STORM_DATA_DIR", str(data))
+    monkeypatch.setattr(train_birth, "model_settings", lambda settings: dict(MODEL_PARAMS))
+    monkeypatch.setattr(train_birth, "ARTIFACTS_DIR", artifacts)
+    write_tables(data, "train", ["20220601", "20220603", "20220605"], 0.5)
+    write_tables(data, "validation", ["20250601", "20250603"], 1.0)
+    train_birth.main([])
+    return artifacts

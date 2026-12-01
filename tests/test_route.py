@@ -119,6 +119,20 @@ def test_footprint_is_cut_off_at_the_grid_edge():
     assert near.sum() == 8                                  # one quarter of the disk, with its axes
 
 
+# --- block_distance_km ---
+
+def test_block_distance_is_measured_from_the_nearest_cell_of_the_block():
+    # One route cell at (10, 10) on a 32 x 32 grid of 4 x 4 blocks: it lies in block (2, 2).
+    km = route.block_distance_km(np.array([[10, 10]]), (32, 32), k=4)
+    assert km.shape == (8, 8) and km[2, 2] == 0
+    assert km[3, 2] == pytest.approx(2 * grid.DY_KM)        # rows 12-15: row 12 is 2 cells south, 4.43 km
+    assert km[2, 4] == pytest.approx(6 * grid.DX_KM)        # columns 16-19: 6 cells east, 11.87 km
+    assert km[3, 4] == pytest.approx(np.hypot(2 * grid.DY_KM, 6 * grid.DX_KM))
+    # the same test as footprint: a block is within 5 km when one of its cells is
+    near = route.footprint(np.array([[10, 10]]), buffer_km=5, shape=(32, 32))
+    np.testing.assert_array_equal(km <= 5, grid.block_count(near, 4) > 0)
+
+
 # --- route_risk ---
 
 def test_storm_three_cells_north_fails_at_10_km_but_not_at_5_km():
@@ -260,6 +274,6 @@ def test_stale_forecast_card_carries_no_numbers():
 
 def test_unknown_method_is_an_error_not_a_forecast():
     # a method must be listed in FORECAST_METHODS on purpose before it may show a risk and a level
-    assert route.FORECAST_METHODS == ("advection", "lattice")
+    assert route.FORECAST_METHODS == ("advection", "lattice", "advection+births")
     with pytest.raises(ValueError, match="climatology"):
         card("climatology", [(0, 0.05)])
