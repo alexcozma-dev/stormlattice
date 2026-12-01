@@ -173,6 +173,9 @@ def main(argv=None):
     parser.add_argument("day", help="storm day, YYYYMMDD (UTC start date)")
     parser.add_argument("--allow-test-day", action="store_true",
                         help="a day from the test or replay list (only once test days may be looked at)")
+    parser.add_argument("--pause", type=float, default=PAUSE_S,
+                        help=f"seconds to wait after a slot that went to the provider (default {PAUSE_S:g}; "
+                             "the Gemini free tier allows 5 requests a minute, so use 25 there)")
     args = parser.parse_args(argv)
     day = args.day
     datetime.strptime(day, "%Y%m%d")    # raises ValueError on a day that is not YYYYMMDD
@@ -203,7 +206,7 @@ def main(argv=None):
     listed, reasons, pause = [], [], False
     for n, (frame, card) in enumerate(todo, start=1):
         if pause:
-            time.sleep(PAUSE_S)
+            time.sleep(args.pause)
         started_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         facts = briefing_facts(card, frame["time_utc"], index.get("model"))
         briefing = client.brief(facts, llm)
