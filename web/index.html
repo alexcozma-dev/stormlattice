@@ -88,6 +88,9 @@
     #window-table .level { font-size: 11px; }
     #window-table .level i { width: 10px; height: 10px; }
     #route-advisory { margin-top: 8px; font-weight: 600; }
+    #route-method summary, #window-table-box summary { cursor: pointer; color: #c9ccd1; font-size: 13px; margin-bottom: 6px; }
+    /* Day picker in the header */
+    .day-pick { display: flex; align-items: center; gap: 6px; color: #c9ccd1; }
     /* Briefing: the text keeps the template's line breaks; fact ids are small chips. */
     #briefing { white-space: pre-line; }
     #briefing-facts { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
@@ -108,6 +111,7 @@
   <header>
     <h1>StormLattice</h1>
     <span class="banner" id="mode">LOADING</span>
+    <label class="day-pick">Storm day <select id="day-select" aria-label="Storm day to replay"></select></label>
     <span class="banner-detail" id="mode-detail"></span>
     <span class="banner-detail" id="model-line" hidden></span>
   </header>
@@ -150,15 +154,30 @@
         <div id="route-window" hidden>
           <h3 id="window-title">Departure window</h3>
           <svg id="window-chart" viewBox="0 0 308 156" role="img" aria-label="Route risk by departure time"></svg>
-          <table id="window-table">
-            <thead><tr><th>Leave</th><th>UTC</th><th>Risk</th><th>Level</th></tr></thead>
-            <tbody></tbody>
-          </table>
+          <details id="window-table-box">
+            <summary>Show as a table</summary>
+            <table id="window-table">
+              <thead><tr><th>Leave</th><th>UTC</th><th>Risk</th><th>Level</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </details>
         </div>
         <p id="route-advisory" hidden>Advisory only: the operator decides.</p>
-        <p class="muted" id="route-label" hidden></p>
-        <p class="muted" id="route-note"></p>
-        <p class="muted" id="route-settings"></p>
+        <!-- The method text stays one click away, so the briefing is visible without scrolling. -->
+        <details id="route-method">
+          <summary>How this is computed</summary>
+          <p class="muted" id="route-label" hidden></p>
+          <p class="muted" id="route-note"></p>
+          <p class="muted" id="route-settings"></p>
+        </details>
+      </section>
+      <section>
+        <h2>Briefing</h2>
+        <span class="tag" id="briefing-tag" hidden>PLACEHOLDER &middot; NOT LLM OUTPUT</span>
+        <p class="muted" id="briefing-time" hidden></p>
+        <p id="briefing">-</p>
+        <div id="briefing-facts" hidden></div>
+        <p class="muted" id="briefing-source" hidden></p>
       </section>
       <section>
         <h2>Data shown</h2>
@@ -184,14 +203,6 @@
       <section>
         <h2>Corridor</h2>
         <p id="corridor">-</p>
-      </section>
-      <section>
-        <h2>Briefing</h2>
-        <span class="tag" id="briefing-tag" hidden>PLACEHOLDER &middot; NOT LLM OUTPUT</span>
-        <p class="muted" id="briefing-time" hidden></p>
-        <p id="briefing">-</p>
-        <div id="briefing-facts" hidden></div>
-        <p class="muted" id="briefing-source" hidden></p>
       </section>
     </aside>
   </main>
@@ -238,6 +249,7 @@
       const wanted = new URLSearchParams(location.search).get("day");   // ?day=YYYYMMDD
       const day = listing.days.includes(wanted) ? wanted : listing.days[0];
       if (!day) throw new Error("replay/days.json lists no storm days");
+      showDayPicker(listing.days, day);
       const base = "replay/" + day + "/";
       const index = await getJson(base + "index.json");
 
@@ -252,11 +264,30 @@
       showFrames(map, index, base, timed ? frame => showTimedBriefing(base, index.briefings, frame) : null);
     }
 
+    // Why each replay day was chosen (config/days.yaml, by storm activity near the route, before any
+    // test score). A day not listed here still appears in the picker, with its date only.
+    const DAY_NOTE = { "20260806": "busiest", "20260725": "typical", "20260604": "quietest" };
+    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    // "20260806" -> "6 Aug 2026", by arithmetic on the text (no Date objects, as for every time here).
+    const dayName = d => Number(d.slice(6, 8)) + " " + MONTHS[Number(d.slice(4, 6)) - 1] + " " + d.slice(0, 4);
+
+    function showDayPicker(days, current) {
+      const select = el("day-select");
+      for (const d of days) select.add(new Option(dayName(d) + (DAY_NOTE[d] ? " · " + DAY_NOTE[d] : ""), d));
+      select.value = current;
+      select.addEventListener("change", () => { location.search = "?day=" + select.value; });
+    }
+
+    // How the header names the day's split: test days are the ones the scores come from.
+    const SPLIT_TEXT = { test: "test day (not used in training)", validation: "validation day (used for calibration)",
+                         train: "training day (the model has seen it)" };
+
     function showMode(index) {
       el("mode").textContent = MODE_LABEL[index.mode] || "UNKNOWN MODE";
       const first = index.frames[0].time_utc, last = index.frames[index.frames.length - 1].time_utc;
       el("mode-detail").textContent = "Storm day " + dateOf(first) + " (UTC), " +
-        (MODE_DETAIL[index.mode] || "") + (index.split ? " · " + index.split + " split" : "");
+        (MODE_DETAIL[index.mode] || "") +
+        (index.split ? " · " + (SPLIT_TEXT[index.split] || index.split + " split") : "");
       el("data-source").textContent = index.source;
       el("data-kind").textContent = (MODE_LABEL[index.mode] || "unknown").toLowerCase() + ", observed (not a forecast)";
       el("data-built").textContent = "replay files built " + dateOf(index.built_utc) + " " + timeOf(index.built_utc);
@@ -440,6 +471,8 @@
     }
 
     const percent = risk => Math.round(risk * 100) + "%";
+    // The route file's method, in words an operator reads.
+    const METHOD_TEXT = { "advection+births": "STORM MOTION + NEW STORMS", advection: "STORM MOTION" };
 
     // "method" in the route file decides what the card may show. "persistence" holds the observed
     // frame fixed: that is not a forecast, so it gets no risk %, no green / amber / red and no
@@ -472,11 +505,17 @@
       }
       // A persistence card's label is a short tag. A forecast's label is a sentence on what the
       // method leaves out: the tag names the method and the sentence goes below the numbers.
-      el("route-tag").textContent = observedOnly ? card.label || "" : "FORECAST \u00b7 " + card.method.toUpperCase();
+      el("route-tag").textContent = observedOnly ? card.label || "" :
+        "FORECAST \u00b7 " + (METHOD_TEXT[card.method] || card.method.toUpperCase());
       el("route-label").textContent = card.label || "";
       el("route-level").dataset.level = card.level;
       el("route-level-word").textContent = LEVEL_WORD[card.level] || "UNKNOWN";
-      el("route-reason").textContent = card.reason || "";
+      // A forecast's reason in plain words, from the file's own numbers; anything else keeps the file's text.
+      const known = !observedOnly && !unavailable && typeof card.risk === "number" && card.members;
+      el("route-reason").textContent = known
+        ? Math.round(card.risk * card.members) + " of " + card.members + " simulated flights pass within " +
+          card.buffer_km + " km of a storm."
+        : card.reason || "";
       el("route-note").textContent = card.note || "";
       // An unavailable card says only that, and why: the method's note and the settings line
       // would describe a radar frame that is not there.
@@ -571,6 +610,8 @@
       }
       add("line", { class: "axis", x1: left, x2: W - right, y1: bottom, y2: bottom });
       add("text", { x: left, y: bottom + 26, "text-anchor": "start" }, "departure, UTC");
+      add("text", { x: W - right, y: bottom + 26, "text-anchor": "end" }, "dashed lines: " +
+          percent(card.thresholds.green_below) + ", " + percent(card.thresholds.red_above));
     }
 
     async function showBriefing(base) {
@@ -589,15 +630,24 @@
     const briefingFiles = new Map();
     let briefingOnScreen = null;
 
+    // A briefing describes its own radar frame. Shown for later frames it would quote a different
+    // risk than the card beside it, so after BRIEFING_MAX_AGE_MIN it is replaced by a message.
+    const BRIEFING_MAX_AGE_MIN = 20;
+    // Minutes between two "YYYY-MM-DDTHH:MM:SSZ" times. Date.parse reads the Z as UTC, and only the
+    // difference is used, so the browser's time zone cannot change it.
+    const minutesBetween = (earlier, later) => (Date.parse(later) - Date.parse(earlier)) / 60000;
+
     async function showTimedBriefing(base, briefings, frame) {
       const past = briefings.filter(b => b.time_utc <= frame.time_utc);
-      const entry = past.length ? past[past.length - 1] : null;
+      const latest = past.length ? past[past.length - 1] : null;
+      const entry = latest && minutesBetween(latest.time_utc, frame.time_utc) <= BRIEFING_MAX_AGE_MIN ? latest : null;
       const name = entry ? entry.file : "";
       if (briefingOnScreen === name) return;
       briefingOnScreen = name;
       if (!entry) {
-        drawBriefing(null, "No briefing yet at this time. The first one is for " +
-          minuteOf(briefings[0].time_utc) + " UTC.");
+        const first = minuteOf(briefings[0].time_utc), last = minuteOf(briefings[briefings.length - 1].time_utc);
+        drawBriefing(null, "No briefing for this time. Briefings were written ahead of time for " + first +
+          " to " + last + " UTC, every 30 minutes.");
         return;
       }
       try {
